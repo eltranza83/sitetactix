@@ -1,7 +1,7 @@
 import React from 'react';
 import { Edit2, CloudLightning, FileText, CheckCircle, Trash2, AlertCircle, RefreshCw } from 'lucide-react';
 import { STATUS_MESSAGES } from '../services/appErrors';
-import { isDraftPhaseValid, splitsMatchTotal, splitsTotals, TRADE_SECTIONS_CONFIG } from '../services/editFormHelpers';
+import { isDraftPhaseValid, isValidPhase, splitsMatchTotal, splitsTotals, TRADE_SECTIONS_CONFIG } from '../services/editFormHelpers';
 import { formatMoney } from '../services/money';
 
 export default function StagingCard({ 
@@ -104,41 +104,86 @@ export default function StagingCard({
         <div style={{ 
           display: 'flex', 
           flexDirection: 'column', 
-          gap: '4px', 
+          gap: '8px', 
           backgroundColor: 'var(--color-zinc-950)', 
           border: '1px solid var(--color-zinc-800)', 
-          borderRadius: '6px', 
-          padding: '6px 8px',
-          fontSize: '0.72rem'
+          borderRadius: '8px', 
+          padding: '8px 10px',
+          fontSize: '0.74rem'
         }}>
-          <div style={{ display: 'grid', gridTemplateColumns: '1.2fr 0.6fr 1.5fr 1fr', gap: '6px', fontWeight: 'bold', borderBottom: '1px solid var(--color-zinc-800)', paddingBottom: '3px', color: 'var(--color-zinc-400)' }}>
+          <div style={{ display: 'grid', gridTemplateColumns: 'minmax(48px, 0.75fr) 36px minmax(0, 2.2fr) auto', gap: '8px', fontWeight: 'bold', borderBottom: '1px solid var(--color-zinc-800)', paddingBottom: '4px', color: 'var(--color-zinc-400)', fontSize: '0.68rem' }}>
             <span>Lot/Addr</span>
-            <span>Cat</span>
+            <span>Type</span>
             <span>Description</span>
             <span style={{ textAlign: 'right' }}>Amount</span>
           </div>
-          {metadata.splits.map((s, idx) => (
-            <div key={s.id || idx} style={{ display: 'grid', gridTemplateColumns: '1.2fr 0.6fr 1.5fr 1fr', gap: '6px', color: 'var(--color-zinc-300)', alignItems: 'center' }}>
-              <span style={{ overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{s.lotNumber}</span>
-              <span style={{ 
-                fontSize: '0.65rem', 
-                fontWeight: 700,
-                color: s.costCategory === 'labor' ? 'var(--color-sky-400)' : 'var(--color-amber-400)' 
-              }}>{s.costCategory === 'labor' ? 'LAB' : 'MAT'}</span>
-              <span style={{ display: 'flex', flexDirection: 'column', minWidth: 0 }}>
-                <span style={{ overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }} title={s.description}>{s.description || metadata.description}</span>
-                {s.tradePhase && (
-                  <span
-                    style={{ fontSize: '0.62rem', color: 'var(--color-zinc-500)', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}
-                    title={`${TRADE_SECTIONS_CONFIG[s.tradeCategory]?.label || s.tradeCategory || ''} / ${s.tradePhase}`}
-                  >
-                    {s.tradePhase}
+          {metadata.splits.map((s, idx) => {
+            const splitCatKey = s.tradeCategory || metadata.tradeCategory || '';
+            const splitCatLabel = TRADE_SECTIONS_CONFIG[splitCatKey]?.label
+              || (splitCatKey ? splitCatKey.replace(/_/g, ' ') : 'None');
+            const splitPhase = s.tradePhase || '';
+            const splitPhaseValid = isValidPhase(splitCatKey, splitPhase);
+
+            return (
+              <div
+                key={s.id || idx}
+                style={{
+                  display: 'flex',
+                  flexDirection: 'column',
+                  gap: '5px',
+                  paddingBottom: idx < metadata.splits.length - 1 ? '8px' : 0,
+                  borderBottom: idx < metadata.splits.length - 1 ? '1px solid rgba(255, 255, 255, 0.06)' : 'none'
+                }}
+              >
+                <div style={{ display: 'grid', gridTemplateColumns: 'minmax(48px, 0.75fr) 36px minmax(0, 2.2fr) auto', gap: '8px', color: 'var(--color-zinc-200)', alignItems: 'center' }}>
+                  <span style={{ overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap', color: 'var(--color-zinc-300)' }}>
+                    {s.lotNumber || metadata.lotNumber || 'N/A'}
                   </span>
-                )}
-              </span>
-              <span style={{ textAlign: 'right', fontWeight: 600 }}>${Number(s.amount || 0).toFixed(2)}</span>
-            </div>
-          ))}
+                  <span style={{ 
+                    fontSize: '0.66rem', 
+                    fontWeight: 700,
+                    color: s.costCategory === 'labor' ? 'var(--color-sky-400)' : 'var(--color-amber-400)' 
+                  }}>
+                    {s.costCategory === 'labor' ? 'LAB' : 'MAT'}
+                  </span>
+                  <span
+                    style={{ overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap', fontWeight: 500 }}
+                    title={s.description || metadata.description}
+                  >
+                    {s.description || metadata.description}
+                  </span>
+                  <span style={{ textAlign: 'right', fontWeight: 700, whiteSpace: 'nowrap' }}>
+                    ${Number(s.amount || 0).toFixed(2)}
+                  </span>
+                </div>
+
+                <div style={{ display: 'flex', gap: '6px', flexWrap: 'wrap', alignItems: 'center' }}>
+                  <span style={{
+                    fontSize: '0.64rem',
+                    padding: '2px 7px',
+                    borderRadius: '4px',
+                    fontWeight: 700,
+                    backgroundColor: 'rgba(113, 113, 122, 0.15)',
+                    color: 'var(--color-zinc-300)',
+                    border: '1px solid var(--color-zinc-800)'
+                  }}>
+                    Cat: {splitCatLabel}
+                  </span>
+                  <span style={{
+                    fontSize: '0.64rem',
+                    padding: '2px 7px',
+                    borderRadius: '4px',
+                    fontWeight: 700,
+                    backgroundColor: splitPhaseValid ? 'rgba(241, 215, 167, 0.1)' : 'rgba(244, 63, 94, 0.15)',
+                    color: splitPhaseValid ? '#F1D7A7' : '#fb7185',
+                    border: splitPhaseValid ? '1px solid rgba(241, 215, 167, 0.25)' : '1px solid rgba(244, 63, 94, 0.35)'
+                  }}>
+                    Phase: {splitPhaseValid ? splitPhase : (splitPhase || 'Choose a phase')}
+                  </span>
+                </div>
+              </div>
+            );
+          })}
         </div>
       ) : (
         <div style={{ display: 'flex', gap: '10px' }}>
