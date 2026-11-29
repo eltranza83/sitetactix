@@ -1,8 +1,8 @@
 {
   "name": "sitetactix-app",
   "private": true,
-  "version": "1.16.2",
-  "releaseName": "Show clear Category and Phase badges on split receipt drafts",
+  "version": "1.16.3",
+  "releaseName": "Compact single-line Category and Phase pills on mobile drafts",
   "type": "module",
   "scripts": {
     "dev": "vite",
