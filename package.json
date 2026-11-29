@@ -1,8 +1,8 @@
 {
   "name": "sitetactix-app",
   "private": true,
-  "version": "1.16.1",
-  "releaseName": "Allow same-origin microphone in Permissions-Policy for Voice Expense",
+  "version": "1.16.2",
+  "releaseName": "Show clear Category and Phase badges on split receipt drafts",
   "type": "module",
   "scripts": {
     "dev": "vite",
