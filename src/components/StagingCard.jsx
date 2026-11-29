@@ -83,7 +83,7 @@ export default function StagingCard({
             color: 'var(--color-zinc-300)', 
             border: '1px solid var(--color-zinc-800)' 
           }}>
-            Cat: {metadata.tradeCategory ? metadata.tradeCategory.replace(/_/g, ' ') : 'None'}
+            {metadata.tradeCategory ? metadata.tradeCategory.replace(/_/g, ' ') : 'None'}
           </span>
           <span style={{ 
             fontSize: '0.65rem', 
@@ -94,7 +94,7 @@ export default function StagingCard({
             color: hasValidPhase ? '#F1D7A7' : '#fb7185',
             border: hasValidPhase ? '1px solid rgba(241, 215, 167, 0.25)' : '1px solid rgba(244, 63, 94, 0.35)'
           }}>
-            Phase: {hasValidPhase ? (metadata.tradePhase || 'None') : 'Choose a phase'}
+            {hasValidPhase ? (metadata.tradePhase || 'None') : 'Choose a phase'}
           </span>
         </div>
       )}
@@ -157,7 +157,7 @@ export default function StagingCard({
                   </span>
                 </div>
 
-                <div style={{ display: 'flex', gap: '6px', flexWrap: 'wrap', alignItems: 'center' }}>
+                <div style={{ display: 'flex', gap: '5px', flexWrap: 'wrap', alignItems: 'center' }}>
                   <span style={{
                     fontSize: '0.64rem',
                     padding: '2px 7px',
@@ -167,7 +167,7 @@ export default function StagingCard({
                     color: 'var(--color-zinc-300)',
                     border: '1px solid var(--color-zinc-800)'
                   }}>
-                    Cat: {splitCatLabel}
+                    {splitCatLabel}
                   </span>
                   <span style={{
                     fontSize: '0.64rem',
@@ -178,7 +178,7 @@ export default function StagingCard({
                     color: splitPhaseValid ? '#F1D7A7' : '#fb7185',
                     border: splitPhaseValid ? '1px solid rgba(241, 215, 167, 0.25)' : '1px solid rgba(244, 63, 94, 0.35)'
                   }}>
-                    Phase: {splitPhaseValid ? splitPhase : (splitPhase || 'Choose a phase')}
+                    {splitPhaseValid ? splitPhase : (splitPhase || 'Choose a phase')}
                   </span>
                 </div>
               </div>
