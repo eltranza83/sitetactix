@@ -322,9 +322,9 @@ export async function syncInvoiceDocument({
   const uploads = { ...previous };
 
   for (const unit of units) {
-    const makePdf = unit.isWholeReceipt
-      ? async () => (await buildPdfBlob(item, generateDocumentPDF)).pdfBlob
-      : () => generateDocumentPDF(unit.metadata, images);
+    const makePdf = async () => (
+      await buildPdfBlob({ ...item, metadata: unit.metadata }, generateDocumentPDF)
+    ).pdfBlob;
     const signature = contentSignature(JSON.stringify(unit.metadata), images);
     uploads[unit.key] = await putReceiptFile(googleToken, unit, previous[unit.key], signature, makePdf);
     onUploaded?.({ ...uploads });

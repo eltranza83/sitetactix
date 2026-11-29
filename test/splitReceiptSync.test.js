@@ -95,6 +95,28 @@ describe('split receipt upload (real code, fake Drive)', () => {
     assert.equal(second.receiptId, 'draft_1_split_1');
   });
 
+  test('split PDF receipts upload the original source PDF directly instead of a cover-only placeholder', async () => {
+    const rawPdfText = '%PDF-1.4\n%Amazon Order #111-4921126-3019456\n%%EOF';
+    const pdfDataUrl = `data:application/pdf;base64,${Buffer.from(rawPdfText, 'utf8').toString('base64')}`;
+    const item = {
+      ...splitDraft([
+        { amount: 39.33, lotNumber: 'Lot 3', description: 'TempPro Thermometer', tradeCategory: 'Project_Overhead_&_Bills', tradePhase: 'Tools & Supplies' },
+        { amount: 30.80, lotNumber: 'Lot 3', description: 'LED Garage Lights', tradeCategory: 'Interior_Hardware', tradePhase: 'Electrical Hardware Fixtures' }
+      ]),
+      mainImageBase64: pdfDataUrl
+    };
+
+    const { result, error } = await sync(item);
+    assert.equal(error, undefined);
+
+    const file0 = drive.files.get(result.uploads['0'].fileId);
+    const file1 = drive.files.get(result.uploads['1'].fileId);
+    assert.equal(file0.content, rawPdfText);
+    assert.equal(file1.content, rawPdfText);
+    assert.equal(JSON.parse(file0.description).amount, 39.33);
+    assert.equal(JSON.parse(file1.description).amount, 30.80);
+  });
+
   test('split 2 fails mid-upload: split 1 is remembered, the half-made file is removed, retry adds no duplicate', async () => {
     const item = splitDraft([{ amount: 100, lotNumber: 'Lot 99' }, { amount: 50, lotNumber: 'Lot 3' }]);
     drive.failMediaUpload(2);
