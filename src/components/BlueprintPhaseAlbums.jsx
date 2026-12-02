@@ -140,33 +140,91 @@ export default function BlueprintPhaseAlbums({
           )}
         </div>
       ) : (
-        <div style={{ display: 'flex', flexDirection: 'column', gap: '8px', flex: 1, overflowY: 'auto' }}>
-          {Object.keys(tradeSectionsConfig).map(catKey => {
+        <div style={{
+          backgroundColor: 'var(--st-panel)',
+          border: '1px solid var(--st-line)',
+          borderRadius: 'var(--border-radius)',
+          boxShadow: 'var(--shadow-sm)',
+          overflow: 'hidden',
+          flex: 1,
+          overflowY: 'auto'
+        }}>
+          {Object.keys(tradeSectionsConfig).map((catKey, catIdx, arr) => {
             const config = tradeSectionsConfig[catKey];
             const isExpanded = expandedCategory === catKey;
+            const isLastCat = catIdx === arr.length - 1;
 
             return (
-              <div key={catKey} style={{ border: '1px solid var(--color-zinc-800)', borderRadius: '10px', overflow: 'hidden', backgroundColor: 'var(--color-zinc-950)' }}>
+              <div
+                key={catKey}
+                style={{
+                  borderBottom: isLastCat ? 'none' : '1px solid var(--st-line)',
+                  borderLeft: `3px solid ${config.color || 'var(--st-gold)'}`
+                }}
+              >
                 <div
                   onClick={() => onExpandCategory(isExpanded ? null : catKey)}
-                  style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', padding: '12px 14px', cursor: 'pointer', userSelect: 'none', backgroundColor: isExpanded ? 'var(--color-zinc-900)' : 'transparent' }}
+                  style={{
+                    display: 'flex',
+                    justifyContent: 'space-between',
+                    alignItems: 'center',
+                    gap: '12px',
+                    padding: '14px 16px',
+                    cursor: 'pointer',
+                    userSelect: 'none',
+                    backgroundColor: isExpanded ? 'var(--st-gold-bg)' : 'transparent',
+                    borderBottom: isExpanded ? '1px solid var(--st-line)' : 'none',
+                    transition: 'background-color 150ms var(--ease-out)'
+                  }}
                 >
-                  <span style={{ fontSize: '0.82rem', fontWeight: 800, color: config.color, textTransform: 'uppercase', letterSpacing: '0.01em' }}>
-                    {config.label}
-                  </span>
-                  {isExpanded ? <ChevronUp size={16} style={{ color: 'var(--color-zinc-500)' }} /> : <ChevronDown size={16} style={{ color: 'var(--color-zinc-500)' }} />}
+                  <div style={{ display: 'flex', alignItems: 'center', gap: '10px', minWidth: 0 }}>
+                    <span style={{
+                      width: '8px',
+                      height: '8px',
+                      borderRadius: '50%',
+                      backgroundColor: config.color || 'var(--st-gold)',
+                      flexShrink: 0
+                    }} />
+                    <span style={{
+                      fontSize: 'var(--text-body)',
+                      fontWeight: 700,
+                      color: 'var(--st-text)',
+                      overflow: 'hidden',
+                      textOverflow: 'ellipsis',
+                      whiteSpace: 'nowrap'
+                    }}>
+                      {config.label}
+                    </span>
+                  </div>
+                  <div style={{ display: 'flex', alignItems: 'center', gap: '8px', flexShrink: 0 }}>
+                    <span className="tabular-nums" style={{ fontSize: 'var(--text-sm)', color: 'var(--st-muted)', fontWeight: 500 }}>
+                      {config.phases.length} {config.phases.length === 1 ? 'phase' : 'phases'}
+                    </span>
+                    {isExpanded
+                      ? <ChevronUp size={16} style={{ color: 'var(--st-gold)' }} />
+                      : <ChevronDown size={16} style={{ color: 'var(--st-muted)' }} />}
+                  </div>
                 </div>
 
                 {isExpanded && (
-                  <div style={{ padding: '6px', display: 'flex', flexDirection: 'column', gap: '4px', backgroundColor: 'var(--color-zinc-900)' }}>
-                    {config.phases.map(phase => (
+                  <div style={{ padding: '4px 16px 8px 26px', display: 'flex', flexDirection: 'column', backgroundColor: 'var(--st-surface-well)' }}>
+                    {config.phases.map((phase, pIdx) => (
                       <div
                         key={phase}
                         onClick={() => onSelectAlbumPhase({ category: catKey, phase })}
-                        style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', padding: '8px 10px', borderRadius: '6px', backgroundColor: 'var(--color-zinc-950)', fontSize: '0.78rem', cursor: 'pointer', border: '1px solid var(--color-zinc-800)' }}
+                        className="project-profile-row"
+                        style={{
+                          display: 'flex',
+                          justifyContent: 'space-between',
+                          alignItems: 'center',
+                          padding: '11px 6px',
+                          borderBottom: pIdx === config.phases.length - 1 ? 'none' : '1px solid var(--st-line-subtle)',
+                          fontSize: 'var(--text-sm)',
+                          cursor: 'pointer'
+                        }}
                       >
-                        <span style={{ fontWeight: 600, color: 'var(--color-zinc-200)' }}>{phase}</span>
-                        <Camera size={14} style={{ color: 'var(--color-zinc-500)' }} />
+                        <span style={{ fontWeight: 600, color: 'var(--st-text)' }}>{phase}</span>
+                        <Camera size={15} style={{ color: 'var(--st-gold)', flexShrink: 0 }} />
                       </div>
                     ))}
                   </div>

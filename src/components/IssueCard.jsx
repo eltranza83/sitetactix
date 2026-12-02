@@ -165,18 +165,24 @@ export default function IssueCard({
         return {
           label: 'Verified Closed',
           color: 'var(--st-green)',
+          bg: 'var(--st-greenbg)',
+          border: 'var(--st-green-border)',
           icon: <ShieldCheck size={14} style={{ color: 'var(--st-green)' }} />
         };
       case 'in_progress':
         return {
           label: ISSUE_STATUS_LABELS.in_progress,
           color: 'var(--st-gold)',
+          bg: 'var(--st-gold-bg)',
+          border: 'var(--st-gold-border)',
           icon: <Clock size={13} style={{ color: 'var(--st-gold)' }} />
         };
       default:
         return {
           label: 'Open Defect',
           color: 'var(--st-red)',
+          bg: 'var(--st-redbg)',
+          border: 'var(--st-red-border)',
           icon: <AlertTriangle size={14} style={{ color: 'var(--st-red)' }} />
         };
     }
@@ -497,8 +503,8 @@ export default function IssueCard({
               fontSize: '0.68rem',
               fontWeight: 700,
               color: statusConfig.color,
-              backgroundColor: `${statusConfig.color}15`,
-              border: `1px solid ${statusConfig.color}35`,
+              backgroundColor: statusConfig.bg,
+              border: `1px solid ${statusConfig.border}`,
               padding: '2px 7px',
               borderRadius: '4px',
               whiteSpace: 'nowrap'
