@@ -25,26 +25,30 @@ function BlueprintViewModeToggle({ viewMode, onSetViewMode, activeIssuesCount })
   return (
     <div
       style={{
-        display: 'flex',
+        display: 'inline-flex',
         alignItems: 'center',
-        gap: '6px',
-        backgroundColor: 'var(--color-zinc-900)',
+        gap: '4px',
+        backgroundColor: 'var(--st-bg-subtle)',
         padding: '4px',
-        borderRadius: '8px',
-        border: '1px solid var(--color-zinc-800)',
-        overflowX: 'auto'
+        borderRadius: '999px',
+        border: '1px solid var(--st-line)',
+        overflowX: 'auto',
+        alignSelf: 'flex-start',
+        maxWidth: '100%'
       }}
     >
       <button
+        type="button"
         onClick={() => onSetViewMode('blueprint')}
         style={{
-          padding: '6px 10px',
-          fontSize: '0.72rem',
-          fontWeight: 700,
-          borderRadius: '6px',
+          padding: '7px 14px',
+          fontSize: 'var(--text-sm)',
+          fontWeight: viewMode === 'blueprint' ? 700 : 600,
+          borderRadius: '999px',
           border: 'none',
-          backgroundColor: viewMode === 'blueprint' ? 'var(--color-amber-500)' : 'transparent',
-          color: viewMode === 'blueprint' ? '#000' : 'var(--color-zinc-400)',
+          backgroundColor: viewMode === 'blueprint' ? 'var(--st-panel-elevated)' : 'transparent',
+          color: viewMode === 'blueprint' ? 'var(--st-text)' : 'var(--st-muted)',
+          boxShadow: viewMode === 'blueprint' ? 'var(--shadow-sm)' : 'none',
           cursor: 'pointer',
           transition: 'background-color 150ms var(--ease-out), color 150ms var(--ease-out)',
           whiteSpace: 'nowrap'
@@ -53,15 +57,17 @@ function BlueprintViewModeToggle({ viewMode, onSetViewMode, activeIssuesCount })
         Floor Plan View
       </button>
       <button
+        type="button"
         onClick={() => onSetViewMode('albums')}
         style={{
-          padding: '6px 10px',
-          fontSize: '0.72rem',
-          fontWeight: 700,
-          borderRadius: '6px',
+          padding: '7px 14px',
+          fontSize: 'var(--text-sm)',
+          fontWeight: viewMode === 'albums' ? 700 : 600,
+          borderRadius: '999px',
           border: 'none',
-          backgroundColor: viewMode === 'albums' ? 'var(--color-amber-500)' : 'transparent',
-          color: viewMode === 'albums' ? '#000' : 'var(--color-zinc-400)',
+          backgroundColor: viewMode === 'albums' ? 'var(--st-panel-elevated)' : 'transparent',
+          color: viewMode === 'albums' ? 'var(--st-text)' : 'var(--st-muted)',
+          boxShadow: viewMode === 'albums' ? 'var(--shadow-sm)' : 'none',
           cursor: 'pointer',
           transition: 'background-color 150ms var(--ease-out), color 150ms var(--ease-out)',
           whiteSpace: 'nowrap'
@@ -70,33 +76,35 @@ function BlueprintViewModeToggle({ viewMode, onSetViewMode, activeIssuesCount })
         Phase Albums
       </button>
       <button
+        type="button"
         onClick={() => onSetViewMode('punch_list')}
         style={{
-          padding: '6px 10px',
-          fontSize: '0.72rem',
-          fontWeight: 700,
-          borderRadius: '6px',
+          padding: '7px 14px',
+          fontSize: 'var(--text-sm)',
+          fontWeight: viewMode === 'punch_list' ? 700 : 600,
+          borderRadius: '999px',
           border: 'none',
-          backgroundColor: viewMode === 'punch_list' ? 'var(--color-amber-500)' : 'transparent',
-          color: viewMode === 'punch_list' ? '#000' : 'var(--color-zinc-400)',
+          backgroundColor: viewMode === 'punch_list' ? 'var(--st-panel-elevated)' : 'transparent',
+          color: viewMode === 'punch_list' ? 'var(--st-text)' : 'var(--st-muted)',
+          boxShadow: viewMode === 'punch_list' ? 'var(--shadow-sm)' : 'none',
           cursor: 'pointer',
           transition: 'background-color 150ms var(--ease-out), color 150ms var(--ease-out)',
           display: 'flex',
           alignItems: 'center',
-          gap: '4px',
+          gap: '6px',
           whiteSpace: 'nowrap'
         }}
       >
         <span>Punch List</span>
         {activeIssuesCount > 0 && (
-          <span style={{
-            backgroundColor: viewMode === 'punch_list' ? '#000' : '#ef4444',
-            color: viewMode === 'punch_list' ? 'var(--color-amber-500)' : '#fff',
-            fontSize: '0.65rem',
+          <span className="tabular-nums" style={{
+            backgroundColor: 'var(--st-red)',
+            color: '#ffffff',
+            fontSize: '0.7rem',
             fontWeight: 700,
-            borderRadius: '10px',
-            padding: '1px 5px',
-            lineHeight: 1
+            borderRadius: '999px',
+            padding: '1px 6px',
+            lineHeight: 1.2
           }}>
             {activeIssuesCount}
           </span>

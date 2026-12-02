@@ -1,8 +1,8 @@
 {
   "name": "sitetactix-app",
   "private": true,
-  "version": "1.17.0",
-  "releaseName": "Travertine & Ink architectural redesign with 1-tap Obsidian Dark Mode",
+  "version": "1.17.1",
+  "releaseName": "High-contrast Phase Albums ledger and X-Ray polish",
   "type": "module",
   "scripts": {
     "dev": "vite",
