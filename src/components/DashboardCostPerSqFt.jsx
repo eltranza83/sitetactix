@@ -5,30 +5,26 @@ import { formatPerSqFt } from '../services/sheetV2';
 const OPEN_KEY = 'sitetactix_cost_per_sqft_open';
 
 const cellStyle = {
-  backgroundColor: 'rgba(0, 0, 0, 0.25)',
-  border: '1px solid var(--st-line)',
-  borderRadius: '8px',
-  padding: '8px 6px',
+  backgroundColor: 'var(--st-surface-well)',
+  borderRadius: '10px',
+  padding: '10px 10px',
   display: 'flex',
   flexDirection: 'column',
   gap: '2px',
-  minWidth: 0,
-  textAlign: 'center'
+  minWidth: 0
 };
 
 const labelStyle = {
-  fontSize: '0.6rem',
+  fontSize: 'var(--text-sm)',
   color: 'var(--st-muted)',
-  textTransform: 'uppercase',
-  letterSpacing: '0.06em',
   whiteSpace: 'nowrap',
   overflow: 'hidden',
   textOverflow: 'ellipsis'
 };
 
 const valueStyle = {
-  fontFamily: 'var(--font-display)',
-  fontSize: 'clamp(0.85rem, 3.4vw, 1.05rem)',
+  fontFamily: 'var(--font-sans)',
+  fontSize: 'var(--text-subhead)',
   fontWeight: 700,
   color: 'var(--st-text)',
   fontVariantNumeric: 'tabular-nums',
@@ -73,34 +69,32 @@ export default function DashboardCostPerSqFt({ projectInfo = {} }) {
 
   return (
     <div style={{
-      backgroundColor: 'rgba(18, 20, 25, 0.75)',
-      backdropFilter: 'blur(16px)',
-      WebkitBackdropFilter: 'blur(16px)',
+      backgroundColor: 'var(--st-panel)',
       border: '1px solid var(--st-line)',
-      boxShadow: 'var(--shadow-sm), var(--specular-highlight)',
-      borderRadius: '12px',
-      padding: '10px',
+      boxShadow: 'var(--shadow-sm)',
+      borderRadius: 'var(--border-radius)',
+      padding: '14px 18px',
       display: 'flex',
       flexDirection: 'column',
-      gap: '8px'
+      gap: '10px'
     }}>
       <button
         type="button"
         onClick={toggle}
         aria-expanded={open}
-        style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '8px', width: '100%', minHeight: '32px', padding: 0, background: 'none', border: 'none', color: 'inherit', cursor: 'pointer', textAlign: 'left' }}
+        style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '8px', width: '100%', minHeight: '28px', padding: 0, background: 'none', border: 'none', color: 'inherit', cursor: 'pointer', textAlign: 'left' }}
       >
-        <span style={{ fontSize: '0.62rem', fontWeight: 600, color: 'var(--st-gold)', textTransform: 'uppercase', letterSpacing: '0.08em', display: 'flex', alignItems: 'center', gap: '4px' }}>
-          <Ruler size={11} /> Cost per sq ft
+        <span style={{ fontSize: 'var(--text-sm)', fontWeight: 700, color: 'var(--st-gold)', display: 'flex', alignItems: 'center', gap: '6px' }}>
+          <Ruler size={14} /> Cost per sq ft
         </span>
-        <span style={{ display: 'flex', alignItems: 'center', gap: '6px', fontSize: '0.7rem', color: 'var(--st-muted)' }}>
+        <span className="tabular-nums" style={{ display: 'flex', alignItems: 'center', gap: '6px', fontSize: 'var(--text-sm)', color: 'var(--st-muted)' }}>
           {!open && collapsedSummary}
-          <ChevronDown size={14} style={{ transform: open ? 'rotate(180deg)' : 'none', transition: 'transform 0.2s ease' }} />
+          <ChevronDown size={15} style={{ transform: open ? 'rotate(180deg)' : 'none', transition: 'transform 180ms var(--ease-out)' }} />
         </span>
       </button>
       {open && (
         <>
-          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(2, minmax(0, 1fr))', gap: '6px' }}>
+          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(2, minmax(0, 1fr))', gap: '8px' }}>
             {cells.map(cell => (
               <div key={cell.label} style={cellStyle}>
                 <span style={labelStyle}>{cell.label}</span>
@@ -108,7 +102,7 @@ export default function DashboardCostPerSqFt({ projectInfo = {} }) {
               </div>
             ))}
           </div>
-          <span style={{ fontSize: '0.6rem', color: 'var(--st-muted)', lineHeight: 1.35 }}>
+          <span style={{ fontSize: 'var(--text-sm)', color: 'var(--st-muted)', lineHeight: 1.4 }}>
             {missingSqft
               ? 'Add square footage in Settings → Edit project'
               : 'Build = spent + still owed to subs. All-in adds the lot.'}

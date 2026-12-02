@@ -2,6 +2,10 @@ import React, { StrictMode } from 'react'
 import { createRoot } from 'react-dom/client'
 import './index.css'
 import App from './App.jsx'
+import { applyThemeToDocument, readStoredTheme } from './hooks/useTheme'
+
+// Apply saved theme before initial paint to prevent theme flash
+applyThemeToDocument(readStoredTheme());
 
 const PRELOAD_RELOAD_KEY = 'jobscan_preload_reload';
 

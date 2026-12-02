@@ -71,16 +71,16 @@ export default function DashboardContractorSearch({
             {searchTerm && suggestions.length > 0 && (
               <div style={{
                 position: 'absolute',
-                top: 'calc(100% + 4px)',
+                top: 'calc(100% + 6px)',
                 left: 0,
                 width: '100%',
-                backgroundColor: 'var(--st-panel)',
-                border: '1px solid var(--st-line)',
-                borderRadius: '8px',
+                backgroundColor: 'var(--st-panel-elevated)',
+                border: '1px solid var(--st-line-strong)',
+                borderRadius: '12px',
                 zIndex: 900,
                 maxHeight: '200px',
                 overflowY: 'auto',
-                boxShadow: '0 12px 32px rgba(0,0,0,0.6)'
+                boxShadow: 'var(--shadow-lg)'
               }}>
                 {suggestions.map(sub => (
                   <div
@@ -102,9 +102,9 @@ export default function DashboardContractorSearch({
                       <span style={{ fontSize: '0.72rem', color: 'var(--st-muted)', marginLeft: '6px' }}>({sub.phase})</span>
                     </div>
                     {overpaidAmount(sub) > 0 ? (
-                      <span style={{ fontSize: '0.75rem', color: '#f87171', fontWeight: 600 }}>Overpaid {formatMoney(overpaidAmount(sub))}</span>
+                      <span style={{ fontSize: '0.75rem', color: 'var(--st-red)', fontWeight: 700 }}>Overpaid {formatMoney(overpaidAmount(sub))}</span>
                     ) : (
-                      <span style={{ fontSize: '0.75rem', color: 'var(--st-gold)', fontWeight: 600 }}>{formatMoney(sub.remainingBalance)}</span>
+                      <span style={{ fontSize: '0.75rem', color: 'var(--st-gold)', fontWeight: 700 }}>{formatMoney(sub.remainingBalance)}</span>
                     )}
                   </div>
                 ))}
@@ -133,10 +133,10 @@ export default function DashboardContractorSearch({
           padding: '14px 12px',
           textAlign: 'center',
           fontSize: '0.78rem',
-          color: 'var(--color-zinc-400)',
-          backgroundColor: 'rgba(0, 0, 0, 0.25)',
-          border: '1px dashed var(--st-line)',
-          borderRadius: '8px',
+          color: 'var(--st-muted)',
+          backgroundColor: 'var(--st-surface-well)',
+          border: '1px dashed var(--st-line-strong)',
+          borderRadius: '10px',
           lineHeight: 1.45
         }}>
           No subcontractor quotes added to <strong style={{ color: 'var(--st-text)' }}>Contracts</strong> yet. Tap <strong style={{ color: 'var(--st-gold)' }}>+ Add Quote</strong> above when a sub bid comes in.

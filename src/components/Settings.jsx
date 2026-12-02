@@ -40,7 +40,9 @@ export default function Settings({
 
   return (
     <div className="settings-section">
-      <h2 style={{ fontSize: '1.5rem', fontWeight: 700, marginBottom: '10px' }}>Application Settings</h2>
+      <h2 className="font-editorial" style={{ fontSize: 'var(--text-heading)', lineHeight: 1.05, color: 'var(--st-text)', margin: '0 0 4px 0' }}>
+        Application Settings
+      </h2>
 
       <ToastNotification
         message={success || error}

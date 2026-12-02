@@ -5,78 +5,74 @@ import { formatMoney } from '../services/money.js';
 const safeFormat = (val) => formatMoney(val, { cents: 'auto' });
 
 export default function DashboardKpiCards({ projectInfo = {} }) {
+  const gross = Number(projectInfo?.budgetGross) || 0;
+  const build = Number(projectInfo?.budgetBuild) || 0;
+  const spent = Number(projectInfo?.totalSpent) || 0;
+  const owed = Number(projectInfo?.stillOwed) || 0;
+  const remaining = Number(projectInfo?.budgetRemaining) || 0;
+  const afterSubs = Number(projectInfo?.budgetAfterSubs) || 0;
+
+  const pctRaw = gross > 0 ? (spent / gross) * 100 : 0;
+  const pctClamped = Math.max(0, Math.min(100, pctRaw));
+  const pctLabel = gross > 0 ? `${Math.round(pctRaw)}% of gross` : 'No gross budget';
+  const isOverBudget = gross > 0 && spent > gross;
 
   return (
-    <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: '10px' }}>
-      <div style={{
-        backgroundColor: 'rgba(18, 20, 25, 0.75)',
-        backdropFilter: 'blur(16px)',
-        WebkitBackdropFilter: 'blur(16px)',
-        border: '1px solid var(--st-line)',
-        boxShadow: 'var(--shadow-sm), var(--specular-highlight)',
-        borderRadius: '12px',
-        padding: '12px 6px',
-        display: 'flex',
-        flexDirection: 'column',
-        gap: '4px',
-        minWidth: 0,
-        textAlign: 'center'
-      }}>
-        <span style={{ fontSize: '0.62rem', fontWeight: 600, color: 'var(--st-muted)', textTransform: 'uppercase', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis', letterSpacing: '0.08em' }}>Gross Budget</span>
-        <span style={{ fontFamily: 'var(--font-display)', fontSize: 'clamp(0.85rem, 3.6vw, 1.15rem)', fontWeight: 700, color: 'var(--st-text)', letterSpacing: '-0.03em', fontVariantNumeric: 'tabular-nums', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
-          {safeFormat(projectInfo?.budgetGross || 0)}
-        </span>
-        <span style={{ fontSize: '0.62rem', color: 'var(--st-muted)', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
-          Build: {safeFormat(projectInfo?.budgetBuild || 0)}
-        </span>
+    <div className="budget-hero-card">
+      <div className="budget-strip-grid">
+        <div className="budget-strip-cell">
+          <span className="budget-hero-metric-label" style={{ color: 'var(--st-gold)' }}>Spent</span>
+          <span className="budget-strip-val" style={{ color: isOverBudget ? 'var(--st-red)' : 'var(--st-text)' }}>
+            {safeFormat(spent)}
+          </span>
+          <span className="budget-hero-metric-sub" style={{ color: isOverBudget ? 'var(--st-red)' : 'var(--st-muted)' }}>
+            {pctLabel}
+          </span>
+        </div>
+
+        <div className="budget-strip-cell">
+          <span className="budget-hero-metric-label">Gross budget</span>
+          <span className="budget-strip-val">{safeFormat(gross)}</span>
+          <span className="budget-hero-metric-sub">Build: {safeFormat(build)}</span>
+        </div>
+
+        <div className="budget-strip-cell">
+          <span className="budget-hero-metric-label" style={{ color: 'var(--st-gold)' }}>Owed to subs</span>
+          <span className="budget-strip-val" style={{ color: 'var(--st-gold)' }}>{safeFormat(owed)}</span>
+          <span className="budget-hero-metric-sub">Contract balance</span>
+        </div>
+
+        <div className="budget-strip-cell">
+          <span className="budget-hero-metric-label" style={{ color: 'var(--st-green)', display: 'inline-flex', alignItems: 'center', gap: '4px' }}>
+            <Wallet size={12} style={{ flexShrink: 0 }} /> Budget left
+          </span>
+          <span className="budget-strip-val" style={{ color: remaining < 0 ? 'var(--st-red)' : 'var(--st-green)' }}>
+            {safeFormat(remaining)}
+          </span>
+          <span className="budget-hero-metric-sub">After subs: {safeFormat(afterSubs)}</span>
+        </div>
       </div>
 
-      <div style={{
-        backgroundColor: 'rgba(18, 20, 25, 0.75)',
-        backdropFilter: 'blur(16px)',
-        WebkitBackdropFilter: 'blur(16px)',
-        border: '1px solid rgba(212, 183, 135, 0.3)',
-        boxShadow: 'var(--shadow-sm), inset 0 1px 0 0 rgba(212, 183, 135, 0.25)',
-        borderRadius: '12px',
-        padding: '12px 6px',
-        display: 'flex',
-        flexDirection: 'column',
-        gap: '4px',
-        minWidth: 0,
-        textAlign: 'center'
-      }}>
-        <span style={{ fontSize: '0.62rem', fontWeight: 600, color: 'var(--st-gold)', textTransform: 'uppercase', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis', letterSpacing: '0.08em' }}>Spent</span>
-        <span style={{ fontFamily: 'var(--font-display)', fontSize: 'clamp(0.85rem, 3.6vw, 1.15rem)', fontWeight: 700, color: 'var(--st-gold)', letterSpacing: '-0.03em', fontVariantNumeric: 'tabular-nums', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
-          {safeFormat(projectInfo?.totalSpent || 0)}
-        </span>
-        <span style={{ fontSize: '0.62rem', color: 'var(--st-muted)', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
-          Owed to subs: {safeFormat(projectInfo?.stillOwed || 0)}
-        </span>
-      </div>
-
-      <div style={{
-        backgroundColor: 'rgba(18, 20, 25, 0.75)',
-        backdropFilter: 'blur(16px)',
-        WebkitBackdropFilter: 'blur(16px)',
-        border: '1px solid rgba(157, 204, 174, 0.3)',
-        boxShadow: 'var(--shadow-sm), inset 0 1px 0 0 rgba(157, 204, 174, 0.25)',
-        borderRadius: '12px',
-        padding: '12px 6px',
-        display: 'flex',
-        flexDirection: 'column',
-        gap: '4px',
-        minWidth: 0,
-        textAlign: 'center'
-      }}>
-        <span style={{ fontSize: '0.62rem', fontWeight: 600, color: 'var(--st-green)', textTransform: 'uppercase', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '3px', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis', letterSpacing: '0.08em' }}>
-          <Wallet size={11} /> Budget Left
-        </span>
-        <span style={{ fontFamily: 'var(--font-display)', fontSize: 'clamp(0.85rem, 3.6vw, 1.15rem)', fontWeight: 700, color: 'var(--st-green)', letterSpacing: '-0.03em', fontVariantNumeric: 'tabular-nums', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
-          {safeFormat(projectInfo?.budgetRemaining || 0)}
-        </span>
-        <span style={{ fontSize: '0.62rem', color: 'var(--st-muted)', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
-          After subs: {safeFormat(projectInfo?.budgetAfterSubs || 0)}
-        </span>
+      {/* Subtle 3px bottom progress hairline */}
+      <div
+        aria-hidden="true"
+        style={{
+          position: 'absolute',
+          left: 0,
+          right: 0,
+          bottom: 0,
+          height: '3px',
+          backgroundColor: 'var(--st-ring-track)'
+        }}
+      >
+        <div
+          style={{
+            width: `${pctClamped}%`,
+            height: '100%',
+            backgroundColor: isOverBudget ? 'var(--st-red)' : 'var(--st-gold)',
+            transition: 'width 400ms var(--ease-out)'
+          }}
+        />
       </div>
     </div>
   );

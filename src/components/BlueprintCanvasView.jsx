@@ -65,8 +65,8 @@ export default function BlueprintCanvasView({
     alignItems: 'center',
     justifyContent: 'center',
     gap: '6px',
-    color: '#fff',
-    border: '1px solid rgba(255,255,255,0.08)',
+    color: 'var(--st-text)',
+    border: '1px solid var(--st-line-strong)',
     height: '44px',
     borderRadius: '10px',
     lineHeight: 1,
@@ -92,13 +92,14 @@ export default function BlueprintCanvasView({
             className={`btn blueprint-action-button ${isIssueAddMode ? 'active issue' : ''}`}
             style={{
               ...actionButtonBaseStyle,
-              backgroundColor: isIssueAddMode ? '#ef4444' : 'var(--color-zinc-800)',
-              borderColor: isIssueAddMode ? 'rgba(248, 113, 113, 0.55)' : 'rgba(255,255,255,0.08)'
+              backgroundColor: isIssueAddMode ? '#dc2626' : 'var(--st-surface-well)',
+              color: isIssueAddMode ? '#ffffff' : 'var(--st-text)',
+              borderColor: isIssueAddMode ? '#dc2626' : 'var(--st-line-strong)'
             }}
           >
             <AlertTriangle
               size={14}
-              style={{ color: isIssueAddMode ? '#fff' : '#f87171' }}
+              style={{ color: isIssueAddMode ? '#ffffff' : 'var(--st-red)' }}
             />
             <span className="blueprint-action-label">
               {isIssueAddMode ? (
@@ -121,14 +122,14 @@ export default function BlueprintCanvasView({
             className={`btn blueprint-action-button ${isAddMode ? 'active xray' : ''}`}
             style={{
               ...actionButtonBaseStyle,
-              backgroundColor: isAddMode ? 'var(--color-emerald-500)' : 'var(--color-zinc-800)',
-              color: isAddMode ? '#000' : '#fff',
-              borderColor: isAddMode ? 'rgba(52, 211, 153, 0.55)' : 'rgba(255,255,255,0.08)'
+              backgroundColor: isAddMode ? 'var(--st-green)' : 'var(--st-surface-well)',
+              color: isAddMode ? 'var(--st-ink)' : 'var(--st-text)',
+              borderColor: isAddMode ? 'var(--st-green)' : 'var(--st-line-strong)'
             }}
           >
             <MapPin
               size={14}
-              style={{ color: isAddMode ? '#000' : '#34d399' }}
+              style={{ color: isAddMode ? 'var(--st-ink)' : 'var(--st-green)' }}
             />
             <span className="blueprint-action-label">
               {isAddMode ? (
@@ -285,7 +286,7 @@ export default function BlueprintCanvasView({
                     display: 'flex',
                     alignItems: 'center',
                     justifyContent: 'center',
-                    transition: 'all 0.15s ease',
+                    transition: 'transform 150ms var(--ease-out), background-color 150ms var(--ease-out)',
                     padding: 0
                   }}
                   title={pin.phase || 'Pin'}
@@ -325,7 +326,7 @@ export default function BlueprintCanvasView({
                     display: 'flex',
                     alignItems: 'center',
                     justifyContent: 'center',
-                    transition: 'all 0.15s ease',
+                    transition: 'transform 150ms var(--ease-out), background-color 150ms var(--ease-out)',
                     padding: 0
                   }}
                   title={issue.title || 'Punch issue'}

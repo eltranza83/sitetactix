@@ -46,7 +46,7 @@ function BlueprintViewModeToggle({ viewMode, onSetViewMode, activeIssuesCount })
           backgroundColor: viewMode === 'blueprint' ? 'var(--color-amber-500)' : 'transparent',
           color: viewMode === 'blueprint' ? '#000' : 'var(--color-zinc-400)',
           cursor: 'pointer',
-          transition: 'all 0.15s',
+          transition: 'background-color 150ms var(--ease-out), color 150ms var(--ease-out)',
           whiteSpace: 'nowrap'
         }}
       >
@@ -63,7 +63,7 @@ function BlueprintViewModeToggle({ viewMode, onSetViewMode, activeIssuesCount })
           backgroundColor: viewMode === 'albums' ? 'var(--color-amber-500)' : 'transparent',
           color: viewMode === 'albums' ? '#000' : 'var(--color-zinc-400)',
           cursor: 'pointer',
-          transition: 'all 0.15s',
+          transition: 'background-color 150ms var(--ease-out), color 150ms var(--ease-out)',
           whiteSpace: 'nowrap'
         }}
       >
@@ -80,7 +80,7 @@ function BlueprintViewModeToggle({ viewMode, onSetViewMode, activeIssuesCount })
           backgroundColor: viewMode === 'punch_list' ? 'var(--color-amber-500)' : 'transparent',
           color: viewMode === 'punch_list' ? '#000' : 'var(--color-zinc-400)',
           cursor: 'pointer',
-          transition: 'all 0.15s',
+          transition: 'background-color 150ms var(--ease-out), color 150ms var(--ease-out)',
           display: 'flex',
           alignItems: 'center',
           gap: '4px',

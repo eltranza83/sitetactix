@@ -21,7 +21,7 @@ export default function SettingsGoogleConnectionCard({
             : 'Sign in to link your Google Drive. This allows you to save PDF reports and automatically log expense details into Google Sheets.'}
         </p>
         <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap' }}>
-          <button onClick={onSignIn} className="btn btn-primary" style={{ backgroundColor: '#fff', color: '#18181b', fontWeight: 700, flex: 1, minWidth: '180px' }}>
+          <button onClick={onSignIn} className="btn btn-primary" style={{ fontWeight: 700, flex: 1, minWidth: '180px' }}>
             {isReconnecting ? 'Reconnect Google Drive' : 'Sign In with Google'}
           </button>
           {isReconnecting && (

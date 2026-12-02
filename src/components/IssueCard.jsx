@@ -125,30 +125,30 @@ export default function IssueCard({
   // Priority Styles
   const getPriorityBadge = () => {
     let text = 'Low';
-    let color = 'var(--color-zinc-400)';
-    let bg = 'rgba(255, 255, 255, 0.05)';
-    let border = 'var(--color-zinc-800)';
+    let color = 'var(--st-muted)';
+    let bg = 'var(--st-soft)';
+    let border = 'var(--st-line)';
 
     if (priority === 'high') {
       text = 'High';
-      color = '#f87171';
-      bg = 'rgba(239, 68, 68, 0.08)';
-      border = 'rgba(239, 68, 68, 0.2)';
+      color = 'var(--st-red)';
+      bg = 'var(--st-redbg)';
+      border = 'var(--st-red-border)';
     } else if (priority === 'medium') {
       text = 'Medium';
-      color = '#F1D7A7';
-      bg = 'rgba(241, 215, 167, 0.08)';
-      border = 'rgba(241, 215, 167, 0.2)';
+      color = 'var(--st-gold)';
+      bg = 'var(--st-gold-bg)';
+      border = 'var(--st-gold-border)';
     }
 
     return (
       <span style={{
         fontSize: '0.7rem',
-        fontWeight: 600,
+        fontWeight: 700,
         textTransform: 'uppercase',
         letterSpacing: '0.05em',
         padding: '2px 8px',
-        borderRadius: '4px',
+        borderRadius: '6px',
         color,
         backgroundColor: bg,
         border: `1px solid ${border}`
@@ -164,20 +164,20 @@ export default function IssueCard({
       case 'resolved':
         return {
           label: 'Verified Closed',
-          color: '#34d399',
-          icon: <ShieldCheck size={14} style={{ color: '#34d399' }} />
+          color: 'var(--st-green)',
+          icon: <ShieldCheck size={14} style={{ color: 'var(--st-green)' }} />
         };
       case 'in_progress':
         return {
           label: ISSUE_STATUS_LABELS.in_progress,
-          color: '#F1D7A7',
-          icon: <Clock size={13} style={{ color: '#F1D7A7' }} />
+          color: 'var(--st-gold)',
+          icon: <Clock size={13} style={{ color: 'var(--st-gold)' }} />
         };
       default:
         return {
           label: 'Open Defect',
-          color: '#f87171',
-          icon: <AlertTriangle size={14} style={{ color: '#f87171' }} />
+          color: 'var(--st-red)',
+          icon: <AlertTriangle size={14} style={{ color: 'var(--st-red)' }} />
         };
     }
   };
@@ -296,11 +296,11 @@ export default function IssueCard({
 
   const getActionColor = (act) => {
     switch (act) {
-      case 'verified_closed': return '#34d399';
-      case 'proof_submitted': return '#F1D7A7';
-      case 'rejected': return '#f87171';
-      case 'assigned': return '#60a5fa';
-      default: return 'var(--color-zinc-400)';
+      case 'verified_closed': return 'var(--st-green)';
+      case 'proof_submitted': return 'var(--st-gold)';
+      case 'rejected': return 'var(--st-red)';
+      case 'assigned': return 'var(--st-blue)';
+      default: return 'var(--st-muted)';
     }
   };
 
@@ -379,17 +379,17 @@ export default function IssueCard({
                 onClick={handleSendPacketClick}
                 disabled={preparingPacket}
                 style={{
-                  background: packetLanguage === 'es' ? 'rgba(212, 183, 135, 0.12)' : 'rgba(255, 255, 255, 0.05)',
-                  border: packetLanguage === 'es' ? '1px solid rgba(212, 183, 135, 0.4)' : '1px solid var(--color-zinc-800)',
-                  color: packetLanguage === 'es' ? 'var(--st-gold)' : 'var(--color-zinc-300)',
+                  background: packetLanguage === 'es' ? 'var(--st-gold-bg)' : 'var(--st-surface-well)',
+                  border: packetLanguage === 'es' ? '1px solid var(--st-gold-border)' : '1px solid var(--st-line)',
+                  color: packetLanguage === 'es' ? 'var(--st-gold)' : 'var(--st-text-secondary)',
                   cursor: 'pointer',
                   padding: '3px 7px',
-                  borderRadius: '5px',
+                  borderRadius: '6px',
                   display: 'inline-flex',
                   alignItems: 'center',
                   gap: '3px',
                   fontSize: '0.68rem',
-                  fontWeight: 600,
+                  fontWeight: 700,
                   opacity: preparingPacket ? 0.6 : 1
                 }}
                 title={packetLanguage === 'es' ? 'Download Spanish PDF Packet' : 'Download English PDF Packet'}
@@ -404,17 +404,17 @@ export default function IssueCard({
             type="button"
             onClick={handleShareWithSub}
             style={{
-              background: 'rgba(255, 255, 255, 0.05)',
-              border: '1px solid var(--color-zinc-800)',
-              color: copiedShare ? '#34d399' : 'var(--color-zinc-300)',
+              background: 'var(--st-surface-well)',
+              border: '1px solid var(--st-line)',
+              color: copiedShare ? 'var(--st-green)' : 'var(--st-text-secondary)',
               cursor: 'pointer',
               padding: '3px 7px',
-              borderRadius: '5px',
+              borderRadius: '6px',
               display: 'inline-flex',
               alignItems: 'center',
               gap: '3px',
               fontSize: '0.68rem',
-              fontWeight: 600
+              fontWeight: 700
             }}
             title="Copy text summary to share with sub"
           >
@@ -1035,7 +1035,7 @@ export default function IssueCard({
               type="button"
               onClick={() => setShowInspectionPrompt(false)}
               className="btn"
-              style={{ backgroundColor: 'var(--color-zinc-800)', border: 'none', color: '#fff', fontSize: '0.74rem' }}
+              style={{ backgroundColor: 'var(--st-surface-well)', border: '1px solid var(--st-line-strong)', color: 'var(--st-text)', fontSize: '0.74rem' }}
             >
               Cancel
             </button>
@@ -1079,7 +1079,7 @@ export default function IssueCard({
               type="button"
               onClick={() => setShowReopenPrompt(false)}
               className="btn"
-              style={{ backgroundColor: 'var(--color-zinc-800)', border: 'none', color: '#fff', fontSize: '0.74rem' }}
+              style={{ backgroundColor: 'var(--st-surface-well)', border: '1px solid var(--st-line-strong)', color: 'var(--st-text)', fontSize: '0.74rem' }}
             >
               Cancel
             </button>

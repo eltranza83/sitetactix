@@ -89,11 +89,11 @@ export default function DashboardContractorDetail({
 
   return (
     <div style={{
-      backgroundColor: 'var(--st-soft)',
+      backgroundColor: 'var(--st-surface-well)',
       border: '1px solid var(--st-line)',
-      boxShadow: '0 4px 16px rgba(0, 0, 0, 0.25)',
-      borderRadius: '10px',
-      padding: '14px',
+      boxShadow: 'var(--shadow-sm)',
+      borderRadius: '14px',
+      padding: '15px',
       display: 'flex',
       flexDirection: 'column',
       gap: '12px',
@@ -116,7 +116,7 @@ export default function DashboardContractorDetail({
             type="button"
             onClick={onClearSelection}
             style={{
-              background: 'rgba(255, 255, 255, 0.05)',
+              background: 'var(--st-soft)',
               border: '1px solid var(--st-line)',
               color: 'var(--st-muted)',
               cursor: 'pointer',
@@ -165,13 +165,13 @@ export default function DashboardContractorDetail({
             onClick={handleCopySummary}
             style={{
               flex: 1,
-              background: 'var(--st-gold)',
-              color: '#151719',
-              border: '1px solid var(--st-gold)',
-              borderRadius: '20px',
+              background: 'var(--st-cta-bg)',
+              color: 'var(--st-cta-text)',
+              border: 'none',
+              borderRadius: '999px',
               fontSize: '0.72rem',
               fontWeight: 700,
-              padding: '6px 10px',
+              padding: '7px 10px',
               display: 'inline-flex',
               alignItems: 'center',
               justifyContent: 'center',
@@ -179,10 +179,10 @@ export default function DashboardContractorDetail({
               cursor: 'pointer',
               whiteSpace: 'nowrap',
               minWidth: 0,
-              boxShadow: '0 2px 8px rgba(212, 183, 135, 0.22)'
+              boxShadow: 'var(--shadow-sm)'
             }}
           >
-            {copied ? <Check size={13} style={{ color: '#151719', flexShrink: 0 }} /> : <Copy size={13} style={{ flexShrink: 0 }} />}
+            {copied ? <Check size={13} style={{ flexShrink: 0 }} /> : <Copy size={13} style={{ flexShrink: 0 }} />}
             <span style={{ overflow: 'hidden', textOverflow: 'ellipsis' }}>{copied ? 'Copied!' : 'Copy Summary'}</span>
           </button>
         </div>
@@ -217,9 +217,9 @@ export default function DashboardContractorDetail({
                 type="button"
                 onClick={() => onEditQuote(primaryContract)}
                 style={{
-                  background: 'rgba(255, 255, 255, 0.05)',
+                  background: 'var(--st-panel)',
                   border: '1px solid var(--st-line)',
-                  borderRadius: '7px',
+                  borderRadius: '8px',
                   color: 'var(--st-text)',
                   fontSize: '0.7rem',
                   fontWeight: 600,
@@ -240,10 +240,10 @@ export default function DashboardContractorDetail({
                 type="button"
                 onClick={() => onOpenReceiptPdf?.({ id: file.id, fileId: file.id, link: file.webViewLink || `https://drive.google.com/file/d/${file.id}/view` })}
                 style={{
-                  background: 'rgba(56, 189, 248, 0.1)',
-                  border: '1px solid rgba(56, 189, 248, 0.28)',
-                  borderRadius: '7px',
-                  color: '#7dd3fc',
+                  background: 'var(--st-bluebg)',
+                  border: '1px solid var(--st-blue-border)',
+                  borderRadius: '8px',
+                  color: 'var(--st-blue)',
                   fontSize: '0.7rem',
                   fontWeight: 600,
                   padding: '5px 9px',
@@ -271,11 +271,11 @@ export default function DashboardContractorDetail({
       {punchList.length > 0 && (
         <div
           style={{
-            backgroundColor: 'rgba(239, 68, 68, 0.1)',
-            border: '1px solid rgba(248, 113, 113, 0.38)',
-            borderLeft: '3px solid #f87171',
-            borderRadius: '8px',
-            padding: '9px 11px',
+            backgroundColor: 'var(--st-redbg)',
+            border: '1px solid var(--st-red-border)',
+            borderLeft: '3px solid var(--st-red)',
+            borderRadius: '10px',
+            padding: '10px 12px',
             display: 'flex',
             alignItems: 'center',
             justifyContent: 'space-between',
@@ -284,9 +284,9 @@ export default function DashboardContractorDetail({
           }}
         >
           <div style={{ display: 'flex', alignItems: 'flex-start', gap: '7px', flex: 1, minWidth: '180px' }}>
-            <AlertTriangle size={14} style={{ color: '#f87171', flexShrink: 0, marginTop: '2px' }} />
-            <div style={{ fontSize: '0.73rem', color: '#fecaca', lineHeight: 1.35 }}>
-              <strong style={{ color: '#fca5a5' }}>
+            <AlertTriangle size={14} style={{ color: 'var(--st-red)', flexShrink: 0, marginTop: '2px' }} />
+            <div style={{ fontSize: '0.74rem', color: 'var(--st-text)', lineHeight: 1.35 }}>
+              <strong style={{ color: 'var(--st-red)' }}>
                 {punchList.length} open punch {punchList.length === 1 ? 'item' : 'items'}
               </strong>{' '}
               in {selectedSub.phase}
@@ -298,11 +298,11 @@ export default function DashboardContractorDetail({
               type="button"
               onClick={() => onViewPunchList({ phase: selectedSub.phase, category: selectedSub.category })}
               style={{
-                background: 'rgba(248, 113, 113, 0.16)',
-                border: '1px solid rgba(248, 113, 113, 0.4)',
-                color: '#fecaca',
-                borderRadius: '6px',
-                padding: '4px 8px',
+                background: 'var(--st-panel)',
+                border: '1px solid var(--st-red-border)',
+                color: 'var(--st-red)',
+                borderRadius: '8px',
+                padding: '5px 9px',
                 fontSize: '0.68rem',
                 fontWeight: 700,
                 cursor: 'pointer',
@@ -317,33 +317,33 @@ export default function DashboardContractorDetail({
 
       {/* 3 Metric Tiles: QUOTE | PAID (N) | BALANCE */}
       <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, minmax(0, 1fr))', gap: '6px', textAlign: 'center', width: '100%' }}>
-        <div style={{ padding: '9px 4px', backgroundColor: 'var(--st-panel)', border: '1px solid var(--st-line)', borderRadius: '8px', minWidth: 0 }}>
-          <span style={{ fontSize: '0.62rem', color: 'var(--st-muted)', textTransform: 'uppercase', fontWeight: 600, letterSpacing: '0.04em', display: 'block' }}>
+        <div style={{ padding: '10px 4px', backgroundColor: 'var(--st-panel)', border: '1px solid var(--st-line)', borderRadius: '10px', minWidth: 0 }}>
+          <span style={{ fontSize: '0.62rem', color: 'var(--st-muted)', textTransform: 'uppercase', fontWeight: 700, letterSpacing: '0.04em', display: 'block' }}>
             Quote
           </span>
-          <div className="font-display" style={{ fontSize: getTileFontSize(selectedSub.originalQuote), fontWeight: 700, color: 'var(--st-text)', marginTop: '3px', whiteSpace: 'nowrap' }}>
+          <div style={{ fontFamily: 'var(--font-mono)', fontSize: getTileFontSize(selectedSub.originalQuote), fontWeight: 700, color: 'var(--st-text)', marginTop: '3px', whiteSpace: 'nowrap' }}>
             {safeFormat(selectedSub.originalQuote)}
           </div>
         </div>
-        <div style={{ padding: '9px 4px', backgroundColor: 'rgba(56, 189, 248, 0.1)', border: '1px solid rgba(56, 189, 248, 0.25)', borderRadius: '8px', minWidth: 0 }}>
-          <span style={{ fontSize: '0.62rem', color: '#7dd3fc', textTransform: 'uppercase', fontWeight: 600, letterSpacing: '0.04em', display: 'block' }}>
+        <div style={{ padding: '10px 4px', backgroundColor: 'var(--st-bluebg)', border: '1px solid var(--st-blue-border)', borderRadius: '10px', minWidth: 0 }}>
+          <span style={{ fontSize: '0.62rem', color: 'var(--st-blue)', textTransform: 'uppercase', fontWeight: 700, letterSpacing: '0.04em', display: 'block' }}>
             Paid ({laborPayments.length})
           </span>
-          <div className="font-display" style={{ fontSize: getTileFontSize(paidToSub(selectedSub)), fontWeight: 700, color: '#7dd3fc', marginTop: '3px', whiteSpace: 'nowrap' }}>
+          <div style={{ fontFamily: 'var(--font-mono)', fontSize: getTileFontSize(paidToSub(selectedSub)), fontWeight: 700, color: 'var(--st-blue)', marginTop: '3px', whiteSpace: 'nowrap' }}>
             {safeFormat(paidToSub(selectedSub))}
           </div>
         </div>
         <div style={{
-          padding: '9px 4px',
-          backgroundColor: overpaid > 0 ? 'rgba(248, 113, 113, 0.12)' : (isPaidInFull ? 'rgba(74, 222, 128, 0.1)' : 'rgba(212, 183, 135, 0.1)'),
-          border: overpaid > 0 ? '1px solid rgba(248, 113, 113, 0.45)' : (isPaidInFull ? '1px solid rgba(74, 222, 128, 0.35)' : '1px solid rgba(212, 183, 135, 0.3)'),
-          borderRadius: '8px',
+          padding: '10px 4px',
+          backgroundColor: overpaid > 0 ? 'var(--st-redbg)' : (isPaidInFull ? 'var(--st-greenbg)' : 'var(--st-gold-bg)'),
+          border: overpaid > 0 ? '1px solid var(--st-red-border)' : (isPaidInFull ? '1px solid var(--st-green-border)' : '1px solid var(--st-gold-border)'),
+          borderRadius: '10px',
           minWidth: 0
         }}>
-          <span style={{ fontSize: '0.62rem', color: overpaid > 0 ? '#f87171' : (isPaidInFull ? '#4ade80' : 'var(--st-gold)'), textTransform: 'uppercase', fontWeight: 600, letterSpacing: '0.04em', display: 'block' }}>
+          <span style={{ fontSize: '0.62rem', color: overpaid > 0 ? 'var(--st-red)' : (isPaidInFull ? 'var(--st-green)' : 'var(--st-gold)'), textTransform: 'uppercase', fontWeight: 700, letterSpacing: '0.04em', display: 'block' }}>
             {overpaid > 0 ? 'Overpaid' : 'Balance'}
           </span>
-          <div className="font-display" style={{ fontSize: getTileFontSize(overpaid > 0 ? overpaid : selectedSub.remainingBalance), fontWeight: 700, color: overpaid > 0 ? '#f87171' : (isPaidInFull ? '#4ade80' : 'var(--st-gold)'), marginTop: '3px', whiteSpace: 'nowrap' }}>
+          <div style={{ fontFamily: 'var(--font-mono)', fontSize: getTileFontSize(overpaid > 0 ? overpaid : selectedSub.remainingBalance), fontWeight: 700, color: overpaid > 0 ? 'var(--st-red)' : (isPaidInFull ? 'var(--st-green)' : 'var(--st-gold)'), marginTop: '3px', whiteSpace: 'nowrap' }}>
             {safeFormat(overpaid > 0 ? overpaid : selectedSub.remainingBalance)}
           </div>
         </div>
@@ -393,7 +393,7 @@ export default function DashboardContractorDetail({
                   </div>
 
                   <div style={{ display: 'flex', alignItems: 'center', gap: '6px', flexShrink: 0 }}>
-                    <span style={{ fontWeight: 700, color: '#7dd3fc', fontSize: '0.8rem' }}>
+                    <span style={{ fontFamily: 'var(--font-mono)', fontWeight: 700, color: 'var(--st-blue)', fontSize: '0.8rem' }}>
                       {formatMoney(lab)}
                     </span>
                     {p.receiptUrl && onOpenReceiptPdf && (

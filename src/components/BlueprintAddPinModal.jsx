@@ -19,14 +19,14 @@ export default function BlueprintAddPinModal({
   if (!isOpen) return null;
 
   return (
-    <div style={{ position: 'fixed', top: 0, left: 0, right: 0, bottom: 0, backgroundColor: 'rgba(0,0,0,0.85)', backdropFilter: 'blur(4px)', display: 'flex', alignItems: 'center', justifyContent: 'center', zIndex: 2000, padding: '20px' }}>
-      <div style={{ backgroundColor: 'var(--color-zinc-900)', border: '1px solid var(--color-zinc-800)', borderRadius: '16px', padding: '20px', width: '100%', maxWidth: '400px', display: 'flex', flexDirection: 'column', gap: '16px', margin: 'auto' }}>
+    <div className="modal-backdrop" style={{ zIndex: 2000, padding: '20px' }}>
+      <div className="modal-container" style={{ padding: '20px', width: '100%', maxWidth: '400px', display: 'flex', flexDirection: 'column', gap: '16px', margin: 'auto' }}>
         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-          <h3 style={{ fontSize: '1rem', fontWeight: 700, color: '#fff' }}>{isEditing ? 'Edit Installation Pin' : 'Add Installation Pin'}</h3>
+          <h3 style={{ fontSize: '1rem', fontWeight: 700, color: 'var(--st-text)' }}>{isEditing ? 'Edit Installation Pin' : 'Add Installation Pin'}</h3>
           <button
             type="button"
             onClick={onCancel}
-            style={{ background: 'none', border: 'none', color: 'var(--color-zinc-500)', cursor: 'pointer' }}
+            style={{ background: 'none', border: 'none', color: 'var(--st-muted)', cursor: 'pointer' }}
           >
             <X size={18} />
           </button>
@@ -39,7 +39,7 @@ export default function BlueprintAddPinModal({
               value={formData.tradeCategory}
               onChange={onCategoryChange}
               className="form-input"
-              style={{ width: '100%', height: '36px', borderRadius: '8px', padding: '0 10px', fontSize: '0.82rem', backgroundColor: 'var(--color-zinc-950)', border: '1px solid var(--color-zinc-800)', color: '#fff' }}
+              style={{ width: '100%', height: '38px', borderRadius: '8px', padding: '0 10px', fontSize: '0.82rem' }}
             >
               {Object.keys(tradeSectionsConfig).map(catKey => (
                 <option key={catKey} value={catKey}>
@@ -55,7 +55,7 @@ export default function BlueprintAddPinModal({
               value={formData.tradePhase}
               onChange={(e) => onFormDataChange(prev => ({ ...prev, tradePhase: e.target.value }))}
               className="form-input"
-              style={{ width: '100%', height: '36px', borderRadius: '8px', padding: '0 10px', fontSize: '0.82rem', backgroundColor: 'var(--color-zinc-950)', border: '1px solid var(--color-zinc-800)', color: '#fff' }}
+              style={{ width: '100%', height: '38px', borderRadius: '8px', padding: '0 10px', fontSize: '0.82rem' }}
             >
               {tradeSectionsConfig[formData.tradeCategory]?.phases.map(ph => (
                 <option key={ph} value={ph}>{ph}</option>
@@ -72,7 +72,7 @@ export default function BlueprintAddPinModal({
                 onChange={(e) => onFormDataChange(prev => ({ ...prev, level: e.target.value }))}
                 placeholder="1st Floor"
                 className="form-input"
-                style={{ width: '100%', height: '36px', borderRadius: '8px', padding: '0 10px', fontSize: '0.82rem', backgroundColor: 'var(--color-zinc-950)', border: '1px solid var(--color-zinc-800)', color: '#fff' }}
+                style={{ width: '100%', height: '38px', borderRadius: '8px', padding: '0 10px', fontSize: '0.82rem' }}
               />
             </div>
 
@@ -84,7 +84,7 @@ export default function BlueprintAddPinModal({
                 onChange={(e) => onFormDataChange(prev => ({ ...prev, room: e.target.value }))}
                 placeholder="Kitchen"
                 className="form-input"
-                style={{ width: '100%', height: '36px', borderRadius: '8px', padding: '0 10px', fontSize: '0.82rem', backgroundColor: 'var(--color-zinc-950)', border: '1px solid var(--color-zinc-800)', color: '#fff' }}
+                style={{ width: '100%', height: '38px', borderRadius: '8px', padding: '0 10px', fontSize: '0.82rem' }}
               />
             </div>
           </div>
@@ -97,7 +97,7 @@ export default function BlueprintAddPinModal({
               onChange={(e) => onFormDataChange(prev => ({ ...prev, wall: e.target.value }))}
               placeholder="Island wall, west shower wall, garage north wall..."
               className="form-input"
-              style={{ width: '100%', height: '36px', borderRadius: '8px', padding: '0 10px', fontSize: '0.82rem', backgroundColor: 'var(--color-zinc-950)', border: '1px solid var(--color-zinc-800)', color: '#fff' }}
+              style={{ width: '100%', height: '38px', borderRadius: '8px', padding: '0 10px', fontSize: '0.82rem' }}
             />
           </div>
 
@@ -110,7 +110,7 @@ export default function BlueprintAddPinModal({
               placeholder="e.g. Master shower hot/cold manifold routing detail..."
               className="form-input"
               rows={3}
-              style={{ width: '100%', borderRadius: '8px', padding: '8px 10px', fontSize: '0.82rem', backgroundColor: 'var(--color-zinc-950)', border: '1px solid var(--color-zinc-800)', color: '#fff', resize: 'none' }}
+              style={{ width: '100%', borderRadius: '8px', padding: '8px 10px', fontSize: '0.82rem', resize: 'none' }}
             />
           </div>
 
@@ -134,8 +134,8 @@ export default function BlueprintAddPinModal({
                 <button
                   type="button"
                   onClick={() => fileInputRef.current?.click()}
-                  className="btn"
-                  style={{ backgroundColor: 'var(--color-zinc-800)', border: 'none', color: '#fff', fontSize: '0.74rem', height: '34px' }}
+                  className="btn btn-secondary"
+                  style={{ fontSize: '0.74rem', height: '34px' }}
                 >
                   Add More Photos
                 </button>
@@ -167,8 +167,8 @@ export default function BlueprintAddPinModal({
             <button
               type="button"
               onClick={onCancel}
-              className="btn"
-              style={{ backgroundColor: 'var(--color-zinc-800)', border: 'none', color: '#fff', fontSize: '0.8rem', height: '36px' }}
+              className="btn btn-secondary"
+              style={{ fontSize: '0.8rem', height: '36px' }}
             >
               Cancel
             </button>
