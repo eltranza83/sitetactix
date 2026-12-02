@@ -155,8 +155,9 @@ export default function InviteScreen({ onUnlocked, googleUser, authError, signin
   return (
     <div style={{
       minHeight: '100vh',
-      backgroundColor: '#0a0a0a',
-      color: '#f5f5f5',
+      backgroundColor: 'var(--st-bg)',
+      backgroundImage: 'var(--st-bg-glow)',
+      color: 'var(--st-text)',
       display: 'flex',
       flexDirection: 'column',
       alignItems: 'center',
@@ -166,12 +167,12 @@ export default function InviteScreen({ onUnlocked, googleUser, authError, signin
     }}>
       <div style={{
         width: '100%',
-        maxWidth: '400px',
-        backgroundColor: '#121212',
-        border: '1px solid #1a1a1a',
-        borderRadius: '12px',
-        padding: '30px 24px',
-        boxShadow: '0 20px 25px -5px rgba(0, 0, 0, 0.7)',
+        maxWidth: '410px',
+        backgroundColor: 'var(--st-panel)',
+        border: '1px solid var(--st-line)',
+        borderRadius: 'var(--border-radius-lg)',
+        padding: '32px 26px',
+        boxShadow: 'var(--shadow-lg)',
         display: 'flex',
         flexDirection: 'column',
         gap: '20px'
@@ -179,34 +180,30 @@ export default function InviteScreen({ onUnlocked, googleUser, authError, signin
         {/* Header Logo */}
         <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '6px', textAlign: 'center' }}>
           <div style={{ display: 'flex', alignItems: 'baseline', gap: '6px' }}>
-            <h1 style={{ 
-              fontFamily: 'var(--font-syne)', 
-              fontSize: '2rem', 
-              fontWeight: 800, 
-              letterSpacing: '0.04em',
-              color: '#ffffff',
-              margin: 0
+            <h1 className="font-editorial" style={{ 
+              fontSize: '2.45rem', 
+              letterSpacing: '-0.01em',
+              color: 'var(--st-text)',
+              margin: 0,
+              lineHeight: 1
             }}>
-              SiteT<span style={{ color: 'var(--color-amber-500)', textShadow: '0 0 14px rgba(241, 215, 167, 0.7)' }}>A</span>ct<span style={{ color: 'var(--color-amber-500)', textShadow: '0 0 14px rgba(241, 215, 167, 0.7)' }}>I</span>x
+              SiteT<span style={{ color: 'var(--st-gold)' }}>A</span>ct<span style={{ color: 'var(--st-gold)' }}>I</span>x
             </h1>
             <span style={{ 
-              fontSize: '0.9rem', 
+              fontSize: '0.88rem', 
               fontWeight: 600, 
-              color: 'var(--color-amber-400)', 
+              color: 'var(--st-gold)', 
               fontStyle: 'italic'
             }}>
               by
             </span>
           </div>
 
-          <img 
-            src="/logo-horizontal.svg" 
-            alt="ADEPEC HOMES" 
-            className="invite-horizontal-logo"
-            style={{ width: '100%', maxWidth: '240px', height: 'auto', margin: '8px 0 4px 0' }}
-          />
-          <span style={{ fontSize: '0.85rem', color: 'var(--color-zinc-400)', marginTop: '6px', fontWeight: 500 }}>
-            Jobsite Intelligence & Field Operations
+          <div style={{ fontSize: '0.78rem', fontWeight: 800, letterSpacing: '0.26em', textTransform: 'uppercase', color: 'var(--st-text-secondary)', marginTop: '4px' }}>
+            ADEPEC HOMES
+          </div>
+          <span style={{ fontSize: '0.82rem', color: 'var(--st-muted)', marginTop: '4px', fontWeight: 500 }}>
+            Jobsite Intelligence &amp; Field Operations
           </span>
         </div>
 
@@ -238,7 +235,7 @@ export default function InviteScreen({ onUnlocked, googleUser, authError, signin
                 type="button" 
                 onClick={onGoogleSignIn} 
                 className="btn btn-primary" 
-                style={{ backgroundColor: '#fff', color: '#18181b', fontWeight: 700, display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '8px', width: '100%' }}
+                style={{ fontWeight: 700, display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '8px', width: '100%' }}
                 disabled={signingIn}
               >
                 <LogIn size={18} /> {signingIn ? 'Signing in...' : 'Sign In with Google'}

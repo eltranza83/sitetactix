@@ -1,5 +1,5 @@
 import React, { Suspense, lazy, useState, useEffect } from 'react';
-import { Camera, Settings as SettingsIcon, Sparkles, Folder, LogIn, FileText, TrendingUp, MapPin, Check, ChevronDown, CloudLightning } from 'lucide-react';
+import { Camera, Settings as SettingsIcon, Sparkles, Folder, LogIn, FileText, TrendingUp, MapPin, Check, ChevronDown, CloudLightning, Sun, Moon } from 'lucide-react';
 import StagingCard from './components/StagingCard';
 import ScanTargetCard from './components/ScanTargetCard';
 import HistoryTab from './components/HistoryTab';
@@ -8,6 +8,7 @@ import { useInvoiceSync } from './hooks/useInvoiceSync';
 import { useInviteGate } from './hooks/useInviteGate';
 import { useProjects } from './hooks/useProjects';
 import { useStagedDocuments } from './hooks/useStagedDocuments';
+import { useTheme } from './hooks/useTheme';
 import { loadCachedKnownSubs } from './services/payeeMatching';
 import { loadCachedProjectIssues } from './services/punchGuardrail';
 import ToastNotification from './components/ToastNotification';
@@ -52,6 +53,8 @@ function LazyScreenFallback() {
 }
 
 export default function App() {
+  // Dual-Theme Engine: Travertine & Ink (default light) + Obsidian Liquid Glass (dark)
+  const { isDark, toggleTheme } = useTheme();
   // App Navigation & UI State
   const [activeTab, setActiveTab] = useState('invoices');
   const [invoicesSubTab, setInvoicesSubTab] = useState('scan'); // 'scan', 'staged', or 'history'
@@ -221,18 +224,18 @@ export default function App() {
           >
             <defs>
               <linearGradient id="sidebar-sandstone-grad" x1="0%" y1="100%" x2="100%" y2="0%">
-                <stop offset="0%" stopColor="#C8B69A"/>
-                <stop offset="50%" stopColor="#E8DEC8"/>
-                <stop offset="100%" stopColor="#A8967D"/>
+                <stop offset="0%" stopColor={isDark ? '#C8B69A' : '#8A642C'}/>
+                <stop offset="50%" stopColor={isDark ? '#E8DEC8' : '#B88D48'}/>
+                <stop offset="100%" stopColor={isDark ? '#A8967D' : '#7D5C28'}/>
               </linearGradient>
             </defs>
-            {/* 1. Champagne Sandstone House Symbol */}
+            {/* 1. Champagne / Aged Brass House Symbol */}
             <g transform="translate(50, 24) scale(1)">
               <path d="M50 15 L80 45 V85 H71 V45 L50 24 L29 45 V85 H20 V45 Z" fill="url(#sidebar-sandstone-grad)"/>
               <path fillRule="evenodd" d="M50 33.5 L66.5 50 V85 H50.5 V73 H49.5 V85 H33.5 V50 Z M50 42.5 L57.5 50 V63 H42.5 V50 Z" fill="url(#sidebar-sandstone-grad)"/>
             </g>
             {/* 2. Official Vector ADEPEC Glyphs */}
-            <g fill="#FFFFFF">
+            <g fill="currentColor">
               <path d="M382.99908447265625 709.0000610351562 625.3991088867188 84Q639.59912109375 49.199951171875 656.1991577148438 35.0999755859375Q672.7991943359375 21 686.3992309570312 20V0Q653.5994262695312 2 609.399658203125 2.5Q565.1998901367188 3 519.400146484375 3Q470.80029296875 3 428.00042724609375 2.5Q385.2005615234375 2 359.400634765625 0V20Q410.400634765625 22 424.0006408691406 37.5Q437.60064697265625 53 417.60064697265625 104L252.40032958984375 557.8006591796875L271.60028076171875 588.400390625L126.39984130859375 210.79925537109375Q103.199951171875 150.799560546875 98.19998168945312 113.69970703125Q93.20001220703125 76.599853515625 102.89999389648438 56.59991455078125Q112.5999755859375 36.5999755859375 134.29995727539062 28.79998779296875Q155.99993896484375 21 186.199951171875 20V0Q151.00006103515625 2 121.300048828125 2.5Q91.60003662109375 3 58.400146484375 3Q38.2000732421875 3 17.5001220703125 2.5Q-3.1998291015625 2 -18.1998291015625 0V20Q4.20013427734375 24.20001220703125 26.400115966796875 48.2999267578125Q48.60009765625 72.39984130859375 71.20001220703125 130.9996337890625L295.8001708984375 709.0000610351562Q315.7999267578125 707.4000854492188 339.3996276855469 707.4000854492188Q362.99932861328125 707.4000854492188 382.99908447265625 709.0000610351562ZM435.400146484375 288V268H137.400146484375L147.400146484375 288Z" transform="translate(56.5342,145.0000) scale(0.02100000,-0.02100000)"/>
               <path d="M351.7994384765625 708Q555.5990600585938 708 654.1988830566406 618.5Q752.7987060546875 529 752.7987060546875 362Q752.7987060546875 253 704.2987976074219 171.5Q655.7988891601562 90 563.9990539550781 45.0Q472.19921875 0 342.7994384765625 0Q326.99945068359375 0 300.7994689941406 1.0Q274.5994873046875 2 246.09951782226562 2.5Q217.59954833984375 3 194.799560546875 3Q147.79974365234375 3 102.99990844726562 2.5Q58.2000732421875 2 30.8001708984375 0V20Q62.40020751953125 22 77.90023803710938 28.0Q93.4002685546875 34 98.60028076171875 52.0Q103.80029296875 70 103.80029296875 106V602Q103.80029296875 639 98.60028076171875 656.5Q93.4002685546875 674 77.500244140625 680.5Q61.6002197265625 687 30.8001708984375 688V708Q58.2000732421875 707 102.99990844726562 705.5Q147.79974365234375 704 192.799560546875 705Q229.3995361328125 706 275.3995056152344 707.0Q321.39947509765625 708 351.7994384765625 708ZM358.7989501953125 690Q312.7989501953125 690 298.7989501953125 673.0Q284.7989501953125 656 284.7989501953125 604V104Q284.7989501953125 52 299.2989501953125 35.0Q313.7989501953125 18 359.7989501953125 18Q435.99945068359375 18 480.7996826171875 57.5Q525.5999145507812 97 545.1999816894531 173.0Q564.800048828125 249 564.800048828125 358Q564.800048828125 470 543.8999633789062 543.5Q522.9998779296875 617 477.69964599609375 653.5Q432.3994140625 690 358.7989501953125 690Z" transform="translate(70.8671,145.0000) scale(0.02100000,-0.02100000)"/>
               <path d="M577.7994384765625 708Q573.7994384765625 661.0001831054688 572.2994384765625 617.2003479003906Q570.7994384765625 573.4005126953125 570.7994384765625 550.0006103515625Q570.7994384765625 529.6780651461694 571.7994384765625 511.04906537455895Q572.7994384765625 492.42006560294857 573.7994384765625 480.000732421875H550.7994384765625Q539.99951171875 558.200439453125 515.3997192382812 603.1002807617188Q490.7999267578125 648.0001220703125 455.50006103515625 666.5000610351562Q420.2001953125 685 376.800048828125 685H349.7991943359375Q322.50054135529894 685 308.4497640858526 680.2999877929688Q294.39898681640625 675.5999755859375 289.5989685058594 661.5999221801758Q284.7989501953125 647.5998687744141 284.7989501953125 617.999755859375V90.000244140625Q284.7989501953125 61.20013427734375 289.5989685058594 46.800079345703125Q294.39898681640625 32.4000244140625 308.4497640858526 27.70001220703125Q322.50054135529894 23 349.7991943359375 23H390.7996826171875Q429.800048828125 23 465.5 43.599945068359375Q501.199951171875 64.19989013671875 528.8997497558594 113.49972534179688Q556.5995483398438 162.799560546875 570.7994384765625 247.999267578125H593.7994384765625Q590.7994384765625 213.79937744140625 590.7994384765625 159.99951171875Q590.7994384765625 136.27069498697915 591.8994445800781 91.93527425130208Q592.9994506835938 47.599853515625 597.7994384765625 0Q546.7994384765625 2 482.7994384765625 2.5Q418.7994384765625 3 368.7994384765625 3Q343.11253821331525 3 302.8308082550411 3.0Q262.54907829676694 3 215.84562327268097 2.5Q169.142168248595 2 121.27112684890687 1.5Q73.40008544921875 1 30.8001708984375 0V20Q62.40020751953125 22 77.815132952751 28.0Q93.23005838597075 34 98.51517567736038 52.0Q103.80029296875 70 103.80029296875 106V602Q103.80029296875 639 98.41304957613032 656.5Q93.02580618351064 674 77.31301295503657 680.5Q61.6002197265625 687 30.8001708984375 688V708Q73.76982770647321 707 121.38485281808036 706.5Q168.9998779296875 706 215.73661723889802 705.5Q262.47335654810854 705 302.7837942023026 705.0Q343.0942318564967 705 368.7994384765625 705Q414.7994384765625 705 473.2994384765625 705.5Q531.7994384765625 706 577.7994384765625 708ZM427.39910888671875 366Q427.39910888671875 366 427.39910888671875 356.0Q427.39910888671875 346 427.39910888671875 346H254.7989501953125Q254.7989501953125 346 254.7989501953125 356.0Q254.7989501953125 366 254.7989501953125 366ZM456.39910888671875 498Q452.39910888671875 441 452.89910888671875 411.0Q453.39910888671875 381 453.39910888671875 356Q453.39910888671875 331 454.39910888671875 301.0Q455.39910888671875 271 459.39910888671875 214H436.39910888671875Q430.79913330078125 249.99993896484375 414.8992919921875 280.0999450683594Q398.99945068359375 310.199951171875 372.0995788574219 328.0999755859375Q345.19970703125 346 305.9996337890625 346V366Q334.99969482421875 366 356.8996276855469 378.3000183105469Q378.799560546875 390.60003662109375 394.3994445800781 410.800048828125Q409.99932861328125 431.00006103515625 419.7992248535156 453.9000549316406Q429.59912109375 476.800048828125 433.39910888671875 498Z" transform="translate(87.5730,145.0000) scale(0.02100000,-0.02100000)"/>
@@ -240,12 +243,12 @@ export default function App() {
               <path d="M577.7994384765625 708Q573.7994384765625 661.0001831054688 572.2994384765625 617.2003479003906Q570.7994384765625 573.4005126953125 570.7994384765625 550.0006103515625Q570.7994384765625 529.6780651461694 571.7994384765625 511.04906537455895Q572.7994384765625 492.42006560294857 573.7994384765625 480.000732421875H550.7994384765625Q539.99951171875 558.200439453125 515.3997192382812 603.1002807617188Q490.7999267578125 648.0001220703125 455.50006103515625 666.5000610351562Q420.2001953125 685 376.800048828125 685H349.7991943359375Q322.50054135529894 685 308.4497640858526 680.2999877929688Q294.39898681640625 675.5999755859375 289.5989685058594 661.5999221801758Q284.7989501953125 647.5998687744141 284.7989501953125 617.999755859375V90.000244140625Q284.7989501953125 61.20013427734375 289.5989685058594 46.800079345703125Q294.39898681640625 32.4000244140625 308.4497640858526 27.70001220703125Q322.50054135529894 23 349.7991943359375 23H390.7996826171875Q429.800048828125 23 465.5 43.599945068359375Q501.199951171875 64.19989013671875 528.8997497558594 113.49972534179688Q556.5995483398438 162.799560546875 570.7994384765625 247.999267578125H593.7994384765625Q590.7994384765625 213.79937744140625 590.7994384765625 159.99951171875Q590.7994384765625 136.27069498697915 591.8994445800781 91.93527425130208Q592.9994506835938 47.599853515625 597.7994384765625 0Q546.7994384765625 2 482.7994384765625 2.5Q418.7994384765625 3 368.7994384765625 3Q343.11253821331525 3 302.8308082550411 3.0Q262.54907829676694 3 215.84562327268097 2.5Q169.142168248595 2 121.27112684890687 1.5Q73.40008544921875 1 30.8001708984375 0V20Q62.40020751953125 22 77.815132952751 28.0Q93.23005838597075 34 98.51517567736038 52.0Q103.80029296875 70 103.80029296875 106V602Q103.80029296875 639 98.41304957613032 656.5Q93.02580618351064 674 77.31301295503657 680.5Q61.6002197265625 687 30.8001708984375 688V708Q73.76982770647321 707 121.38485281808036 706.5Q168.9998779296875 706 215.73661723889802 705.5Q262.47335654810854 705 302.7837942023026 705.0Q343.0942318564967 705 368.7994384765625 705Q414.7994384765625 705 473.2994384765625 705.5Q531.7994384765625 706 577.7994384765625 708ZM427.39910888671875 366Q427.39910888671875 366 427.39910888671875 356.0Q427.39910888671875 346 427.39910888671875 346H254.7989501953125Q254.7989501953125 346 254.7989501953125 356.0Q254.7989501953125 366 254.7989501953125 366ZM456.39910888671875 498Q452.39910888671875 441 452.89910888671875 411.0Q453.39910888671875 381 453.39910888671875 356Q453.39910888671875 331 454.39910888671875 301.0Q455.39910888671875 271 459.39910888671875 214H436.39910888671875Q430.79913330078125 249.99993896484375 414.8992919921875 280.0999450683594Q398.99945068359375 310.199951171875 372.0995788574219 328.0999755859375Q345.19970703125 346 305.9996337890625 346V366Q334.99969482421875 366 356.8996276855469 378.3000183105469Q378.799560546875 390.60003662109375 394.3994445800781 410.800048828125Q409.99932861328125 431.00006103515625 419.7992248535156 453.9000549316406Q429.59912109375 476.800048828125 433.39910888671875 498Z" transform="translate(114.9999,145.0000) scale(0.02100000,-0.02100000)"/>
               <path d="M405.39947509765625 722Q471.39947509765625 722 513.8994750976562 702.5Q556.3994750976562 683 589.3994750976562 657Q609.3994750976562 642 619.8994750976562 653.5Q630.3994750976562 665 634.3994750976562 708H657.3994750976562Q655.3994750976562 668.6000366210938 654.3994750976562 612.0000915527344Q653.3994750976562 555.400146484375 653.3994750976562 462.000244140625H630.3994750976562Q625.7994384765625 509.00018310546875 617.3994750976562 544.1000366210938Q608.99951171875 579.1998901367188 592.8996276855469 605.999755859375Q576.7997436523438 632.7996215820312 546.7999877929688 653.9995727539062Q523.7998657226562 673.39990234375 495.5995788574219 683.5000305175781Q467.3992919921875 693.6001586914062 436.99896240234375 693.6001586914062Q381.59906005859375 693.6001586914062 344.0990295410156 663.500244140625Q306.5989990234375 633.4003295898438 284.4989013671875 583.8003845214844Q262.3988037109375 534.200439453125 252.89871215820312 473.6003723144531Q243.39862060546875 413.00030517578125 243.39862060546875 352Q243.39862060546875 290.399658203125 253.19873046875 229.89959716796875Q262.99884033203125 169.3995361328125 285.49896240234375 120.19961547851562Q307.99908447265625 70.99969482421875 345.8991394042969 41.2998046875Q383.7991943359375 11.59991455078125 438.99908447265625 11.59991455078125Q467.99932861328125 11.59991455078125 496.5996398925781 22.000030517578125Q525.199951171875 32.400146484375 547.6000366210938 50.80047607421875Q591.9996948242188 81.40045166015625 607.6995849609375 129.80023193359375Q623.3994750976562 178.20001220703125 630.3994750976562 255.999755859375H653.3994750976562Q653.3994750976562 159.39984130859375 654.3994750976562 99.89990234375Q655.3994750976562 40.39996337890625 657.3994750976562 0H634.3994750976562Q630.3994750976562 43 620.8994750976562 54.0Q611.3994750976562 65 589.3994750976562 51Q552.3994750976562 25 510.89947509765625 5.5Q469.39947509765625 -14 404.39947509765625 -14Q294.99969482421875 -14 212.69985961914062 29.0Q130.4000244140625 72 84.90011596679688 153.0Q39.40020751953125 234 39.40020751953125 348Q39.40020751953125 460 86.40011596679688 544.0Q133.4000244140625 628 215.69985961914062 675.0Q297.99969482421875 722 405.39947509765625 722Z" transform="translate(128.5348,145.0000) scale(0.02100000,-0.02100000)"/>
             </g>
-            {/* 3. HOMES in Syne with symmetrical gold flank lines */}
-            <text x="100" y="172" textAnchor="middle" style={{ fontFamily: "var(--font-syne, 'Syne', sans-serif)", fontWeight: 700, fontSize: '10px', letterSpacing: '0.28em', textTransform: 'uppercase', fill: '#FFFFFF' }}>HOMES</text>
-            <line x1="22" y1="168" x2="61" y2="168" stroke="#C8B69A" strokeWidth="1.5"/>
-            <line x1="135" y1="168" x2="174" y2="168" stroke="#C8B69A" strokeWidth="1.5"/>
+            {/* 3. HOMES with symmetrical brass flank lines */}
+            <text x="100" y="172" textAnchor="middle" style={{ fontFamily: "var(--font-sans)", fontWeight: 700, fontSize: '10px', letterSpacing: '0.28em', textTransform: 'uppercase', fill: 'currentColor' }}>HOMES</text>
+            <line x1="22" y1="168" x2="61" y2="168" stroke="var(--st-gold)" strokeWidth="1.5"/>
+            <line x1="135" y1="168" x2="174" y2="168" stroke="var(--st-gold)" strokeWidth="1.5"/>
           </svg>
-          <div className="studio-brand-badge">SiteTactix</div>
+          <div className="studio-brand-wordmark">SiteTactix</div>
         </div>
 
         <div 
@@ -261,11 +264,11 @@ export default function App() {
           }}
           title="Click to switch active project"
         >
-          <div style={{ fontSize: '0.62rem', textTransform: 'uppercase', letterSpacing: '0.1em', color: 'var(--st-muted)', marginBottom: '3px' }}>
-            Active Project
+          <div style={{ fontSize: 'var(--text-sm)', fontWeight: 600, color: 'var(--st-muted)', marginBottom: '2px' }}>
+            Active project
           </div>
-          <div style={{ fontSize: '0.86rem', fontWeight: 700, color: 'var(--st-text)', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
-            {activeProject ? activeProject.name : 'Select Project'}
+          <div style={{ fontSize: 'var(--text-body)', fontWeight: 700, color: 'var(--st-text)', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
+            {activeProject ? activeProject.name : 'Select project'}
           </div>
           {/* Second line: the subdivision, the folder only when its name differs, or a missing-folder warning */}
           {(() => {
@@ -273,7 +276,7 @@ export default function App() {
               ? 'No folder set'
               : (activeProject?.subdivision || (selectedFolder.name !== activeProject?.name ? selectedFolder.name : ''));
             return detail ? (
-              <div style={{ fontSize: '0.72rem', color: 'var(--st-muted)', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
+              <div style={{ fontSize: 'var(--text-sm)', color: 'var(--st-muted)', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap', marginTop: '2px' }}>
                 {detail}
               </div>
             ) : null;
@@ -319,6 +322,20 @@ export default function App() {
         </nav>
 
         <div className="studio-sidebar-footer">
+          <button
+            type="button"
+            className="studio-theme-row"
+            onClick={toggleTheme}
+            aria-label={isDark ? 'Switch to Travertine Light Mode' : 'Switch to Obsidian Dark Mode'}
+          >
+            <span style={{ display: 'inline-flex', alignItems: 'center', gap: '8px' }}>
+              {isDark ? <Sun size={15} style={{ color: 'var(--st-gold)' }} /> : <Moon size={15} style={{ color: 'var(--st-gold)' }} />}
+              <span>{isDark ? 'Obsidian Dark' : 'Travertine Light'}</span>
+            </span>
+            <span style={{ fontSize: 'var(--text-sm)', color: 'var(--st-muted)', fontWeight: 600 }}>
+              Switch
+            </span>
+          </button>
           <div className="studio-user-card">
             <div className="studio-avatar">AH</div>
             <div style={{ display: 'flex', flexDirection: 'column', lineHeight: 1.2, minWidth: 0 }}>
@@ -352,9 +369,9 @@ export default function App() {
                 <svg viewBox="0 0 100 100" fill="none" xmlns="http://www.w3.org/2000/svg" style={{ width: '18px', height: '18px' }} aria-hidden="true">
                   <defs>
                     <linearGradient id="island-sandstone" x1="0%" y1="100%" x2="100%" y2="0%">
-                      <stop offset="0%" stopColor="#C8B69A" />
-                      <stop offset="50%" stopColor="#E8DEC8" />
-                      <stop offset="100%" stopColor="#A8967D" />
+                      <stop offset="0%" stopColor={isDark ? '#C8B69A' : '#7D5C28'} />
+                      <stop offset="50%" stopColor={isDark ? '#E8DEC8' : '#B68B46'} />
+                      <stop offset="100%" stopColor={isDark ? '#A8967D' : '#8A642C'} />
                     </linearGradient>
                   </defs>
                   <path d="M50 15 L80 45 V85 H71 V45 L50 24 L29 45 V85 H20 V45 Z" fill="url(#island-sandstone)" />
@@ -363,11 +380,11 @@ export default function App() {
               </div>
               <div className="command-brand-text">
                 <span className="command-brand-title">ADEPEC</span>
-                <span className="command-brand-sub">SITETACTIX</span>
+                <span className="command-brand-sub">SiteTactix</span>
               </div>
             </div>
 
-            {/* Right: Drive connection dot and the Lot picker */}
+            {/* Right: Drive connection dot, 1-tap theme toggle, and Lot picker */}
             <div className="command-actions-cluster">
               {googleStatus === 'connected' && (
                 <div
@@ -384,6 +401,15 @@ export default function App() {
                   onClick={() => reconnectGoogleDrive()}
                 />
               )}
+              <button
+                type="button"
+                className="theme-toggle-btn"
+                onClick={toggleTheme}
+                title={isDark ? 'Switch to Travertine Light Mode' : 'Switch to Obsidian Dark Mode'}
+                aria-label={isDark ? 'Switch to Travertine Light Mode' : 'Switch to Obsidian Dark Mode'}
+              >
+                {isDark ? <Sun size={15} /> : <Moon size={15} />}
+              </button>
               <div 
                 className="command-project-pill"
                 onClick={(e) => {
@@ -558,7 +584,7 @@ export default function App() {
                         </p>
                       </div>
                     </div>
-                    <button onClick={reconnectGoogleDrive || handleGoogleSignIn} className="btn btn-secondary" style={{ backgroundColor: '#fff', color: '#18181b', fontWeight: 700 }}>
+                    <button onClick={reconnectGoogleDrive || handleGoogleSignIn} className="btn btn-primary" style={{ fontWeight: 700 }}>
                       <LogIn size={16} /> {googleUser ? 'Reconnect Google Drive' : 'Sign In with Google'}
                     </button>
                   </div>
@@ -604,9 +630,9 @@ export default function App() {
                   return (
                     <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '8px' }}>
                       <div>
-                        <h2 style={{ fontSize: '1.2rem', fontWeight: 700, margin: 0 }}>Staged Drafts ({stagedItems.length})</h2>
+                        <h2 className="font-editorial" style={{ fontSize: '1.65rem', margin: 0, lineHeight: 1.08, color: 'var(--st-text)' }}>Staged Drafts ({stagedItems.length})</h2>
                         {stagedItems.length > 0 && (
-                          <span style={{ fontSize: '0.75rem', color: 'var(--color-zinc-500)', fontStyle: 'italic' }}>
+                          <span style={{ fontSize: '0.75rem', color: 'var(--st-muted)', fontStyle: 'italic' }}>
                             Saved locally on device
                           </span>
                         )}
@@ -619,23 +645,15 @@ export default function App() {
                           className="btn btn-primary"
                           style={{
                             width: 'auto',
-                            padding: '6px 14px',
+                            padding: '8px 16px',
                             fontSize: '0.8rem',
                             fontWeight: 700,
-                            display: 'inline-flex',
-                            alignItems: 'center',
-                            gap: '6px',
-                            backgroundColor: 'var(--color-amber-500)',
-                            color: '#18181b',
-                            border: 'none',
-                            borderRadius: '8px',
-                            cursor: (uploading !== null || activeProjectDraftsCount === 0) ? 'not-allowed' : 'pointer',
-                            opacity: (uploading !== null || activeProjectDraftsCount === 0) ? 0.6 : 1
+                            borderRadius: '999px'
                           }}
                         >
                           {uploading === 'all' ? (
                             <>
-                              <div className="spinner" style={{ width: '12px', height: '12px', borderWidth: '1.5px', borderColor: '#18181b', borderTopColor: 'transparent', margin: 0 }}></div>
+                              <div className="spinner" style={{ width: '12px', height: '12px', borderWidth: '1.5px', borderColor: 'currentColor', borderTopColor: 'transparent', margin: 0 }}></div>
                               <span>{uploadStatusText || 'Syncing All...'}</span>
                             </>
                           ) : (
@@ -661,7 +679,7 @@ export default function App() {
                         </p>
                       </div>
                     </div>
-                    <button onClick={handleGoogleSignIn} className="btn btn-secondary" style={{ backgroundColor: '#fff', color: '#18181b', fontWeight: 700 }}>
+                    <button onClick={handleGoogleSignIn} className="btn btn-primary" style={{ fontWeight: 700 }}>
                       <LogIn size={16} /> Sign In with Google
                     </button>
                   </div>
@@ -760,81 +778,68 @@ export default function App() {
         </Suspense>
       </main>
 
-      {/* 3. Navigation Footer - 5 Mobile-Optimized Tabs */}
+      {/* 3. Floating Liquid Glass Navigation Dock */}
       {!editingItemId && (
-        <nav className="app-nav">
-          <button 
-            className={`nav-item ${activeTab === 'invoices' ? 'active' : ''}`}
-            onClick={() => {
-              setActiveTab('invoices');
-            }}
-            style={{ position: 'relative' }}
-          >
-            <div key={stagedItems.length} className={`nav-item-inner ${animateBadge ? 'badge-bounce-pop' : ''}`} style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '4px', width: '100%' }}>
-              <FileText size={20} />
-              <span>Invoices</span>
-            </div>
-            {stagedItems.length > 0 && (
-              <span key={`badge-${stagedItems.length}`} className={`nav-badge ${animateBadge ? 'badge-bounce-pop' : ''}`}>
-                {stagedItems.length}
-              </span>
-            )}
-          </button>
-          <button 
-            className={`nav-item ${activeTab === 'xray' ? 'active' : ''}`}
-            onClick={() => setActiveTab('xray')}
-          >
-            <MapPin size={20} />
-            <span>X-Ray</span>
-          </button>
-          <button 
-            className={`nav-item ${activeTab === 'dashboard' ? 'active' : ''}`}
-            onClick={() => setActiveTab('dashboard')}
-          >
-            <TrendingUp size={20} />
-            <span>Dashboard</span>
-          </button>
-          <button 
-            className={`nav-item ${activeTab === 'settings' ? 'active' : ''}`}
-            onClick={() => setActiveTab('settings')}
-          >
-            <SettingsIcon size={20} />
-            <span>Settings</span>
-          </button>
-        </nav>
+        <div className="app-nav-wrap">
+          <nav className="app-nav">
+            <button 
+              className={`nav-item ${activeTab === 'invoices' ? 'active' : ''}`}
+              onClick={() => {
+                setActiveTab('invoices');
+              }}
+              style={{ position: 'relative' }}
+            >
+              <div key={stagedItems.length} className={`nav-item-inner ${animateBadge ? 'badge-bounce-pop' : ''}`} style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '3px', width: '100%' }}>
+                <FileText size={19} />
+                <span>Invoices</span>
+              </div>
+              {stagedItems.length > 0 && (
+                <span key={`badge-${stagedItems.length}`} className={`nav-badge ${animateBadge ? 'badge-bounce-pop' : ''}`}>
+                  {stagedItems.length}
+                </span>
+              )}
+            </button>
+            <button 
+              className={`nav-item ${activeTab === 'xray' ? 'active' : ''}`}
+              onClick={() => setActiveTab('xray')}
+            >
+              <MapPin size={19} />
+              <span>X-Ray</span>
+            </button>
+            <button 
+              className={`nav-item ${activeTab === 'dashboard' ? 'active' : ''}`}
+              onClick={() => setActiveTab('dashboard')}
+            >
+              <TrendingUp size={19} />
+              <span>Dashboard</span>
+            </button>
+            <button 
+              className={`nav-item ${activeTab === 'settings' ? 'active' : ''}`}
+              onClick={() => setActiveTab('settings')}
+            >
+              <SettingsIcon size={19} />
+              <span>Settings</span>
+            </button>
+          </nav>
+        </div>
       )}
 
-      {/* Custom Delete Draft Confirmation Modal */}
       {/* Pick the project's Google Sheet when its folder holds more than one */}
       {sheetChoice && (
-        <div style={{
-          position: 'fixed',
-          inset: 0,
-          backgroundColor: 'rgba(0, 0, 0, 0.75)',
-          display: 'flex',
-          alignItems: 'center',
-          justifyContent: 'center',
-          zIndex: 1300,
-          padding: '20px',
-          backdropFilter: 'blur(4px)'
-        }}>
-          <div className="settings-card" style={{
+        <div className="modal-backdrop">
+          <div className="modal-container" style={{
             width: '100%',
-            maxWidth: '360px',
-            backgroundColor: 'var(--color-zinc-950)',
-            border: '1px solid var(--color-zinc-800)',
-            borderRadius: '12px',
-            padding: '20px',
+            maxWidth: '380px',
+            padding: '22px',
             display: 'flex',
             flexDirection: 'column',
             gap: '12px',
-            boxShadow: '0 10px 25px -5px rgba(0, 0, 0, 0.5)',
-            borderTop: '4px solid var(--st-gold)'
+            borderTop: '3px solid var(--st-gold)'
           }}>
-            <h4 style={{ fontWeight: 700, fontSize: '1rem', margin: 0, color: 'var(--st-text)' }}>
+            <h4 className="font-editorial" style={{ fontSize: '1.35rem', margin: 0, color: 'var(--st-text)' }}>
               Which Google Sheet is {sheetChoice.projectName}'s budget?
             </h4>
-            <p style={{ fontSize: '0.8rem', color: 'var(--color-zinc-400)', margin: 0, lineHeight: 1.4 }}>
+            <p style={{ fontSize: '0.82rem', color: 'var(--st-muted)', margin: 0, lineHeight: 1.45 }}>
               This project's folder has more than one spreadsheet. Tap the one the app should sync receipts into. You only do this once.
             </p>
             {sheetChoice.candidates.map(sheet => (
@@ -851,7 +856,7 @@ export default function App() {
             <button
               type="button"
               onClick={dismissSheetChoice}
-              style={{ background: 'none', border: 'none', color: 'var(--color-zinc-500)', fontSize: '0.75rem', cursor: 'pointer', padding: '4px' }}
+              style={{ background: 'none', border: 'none', color: 'var(--st-muted)', fontSize: '0.78rem', cursor: 'pointer', padding: '4px' }}
             >
               Decide later
             </button>

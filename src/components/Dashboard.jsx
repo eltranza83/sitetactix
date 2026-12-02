@@ -261,50 +261,44 @@ export default function Dashboard({
   return (
     <div style={{ display: 'flex', flexDirection: 'column', gap: '16px' }}>
       {/* Header Info */}
-      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-        <div>
-          <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-            <h2 style={{ fontFamily: 'var(--font-display)', fontSize: '1.35rem', fontWeight: 700, color: 'var(--st-text)', letterSpacing: '-0.02em' }}>Financial Dashboard</h2>
-            {isCached && (
-              <span style={{
-                fontSize: '0.68rem',
-                padding: '2px 8px',
-                borderRadius: '6px',
-                backgroundColor: 'rgba(212, 183, 135, 0.12)',
-                color: 'var(--st-gold)',
-                border: '1px solid rgba(212, 183, 135, 0.3)',
-                fontWeight: 600
-              }}>
-                Saved Snapshot
-              </span>
-            )}
-          </div>
-          {(data?.projectInfo?.address || data?.projectInfo?.cityStateZip) && (
-            <p style={{ fontSize: '0.78rem', color: 'var(--st-muted)', marginTop: '2px' }}>
-              {[data.projectInfo.address, data.projectInfo.cityStateZip]
-                .map(part => String(part || '').trim())
-                .filter(part => part && !part.toLowerCase().startsWith('n/a'))
-                .join(', ')}
+      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-end', gap: '12px' }}>
+        <div style={{ minWidth: 0 }}>
+          <h2 className="font-editorial" style={{ fontSize: 'var(--text-heading)', lineHeight: 1.05, color: 'var(--st-text)', margin: 0 }}>Financial Dashboard</h2>
+          {((data?.projectInfo?.address || data?.projectInfo?.cityStateZip) || isCached) && (
+            <p style={{ fontSize: 'var(--text-sm)', color: 'var(--st-muted)', marginTop: '4px', display: 'flex', alignItems: 'center', gap: '8px', flexWrap: 'wrap' }}>
+              {(data?.projectInfo?.address || data?.projectInfo?.cityStateZip) && (
+                <span>
+                  {[data.projectInfo.address, data.projectInfo.cityStateZip]
+                    .map(part => String(part || '').trim())
+                    .filter(part => part && !part.toLowerCase().startsWith('n/a'))
+                    .join(', ')}
+                </span>
+              )}
+              {isCached && (
+                <span style={{ color: 'var(--st-gold)', fontWeight: 600 }}>
+                  Saved snapshot
+                </span>
+              )}
             </p>
           )}
         </div>
         <button
           onClick={() => loadDashboardData(true)}
           className="btn btn-secondary"
-          style={{ width: 'auto', padding: '6px 10px', height: '32px', display: 'flex', alignItems: 'center', gap: '6px', fontSize: '0.75rem' }}
+          style={{ width: 'auto', padding: '7px 14px', height: '36px', borderRadius: '999px', display: 'flex', alignItems: 'center', gap: '6px', fontSize: 'var(--text-sm)', flexShrink: 0 }}
           disabled={loading}
         >
-          <RefreshCw size={12} className={loading ? 'animate-spin' : ''} />
+          <RefreshCw size={13} className={loading ? 'animate-spin' : ''} />
           {loading ? STATUS_MESSAGES.refreshing : STATUS_MESSAGES.refresh}
         </button>
       </div>
 
       {error && !data && (
         <div className="settings-card" style={{
-          border: '1px solid rgba(241, 215, 167, 0.35)',
-          backgroundColor: 'rgba(241, 215, 167, 0.04)',
-          padding: '24px 18px',
-          borderRadius: '12px',
+          border: '1px solid var(--st-gold-border)',
+          backgroundColor: 'var(--st-panel)',
+          padding: '26px 18px',
+          borderRadius: 'var(--border-radius)',
           display: 'flex',
           flexDirection: 'column',
           alignItems: 'center',
@@ -313,8 +307,8 @@ export default function Dashboard({
           margin: '12px 0'
         }}>
           <div style={{
-            backgroundColor: 'rgba(241, 215, 167, 0.15)',
-            color: 'var(--color-amber-500)',
+            backgroundColor: 'var(--st-gold-bg)',
+            color: 'var(--st-gold)',
             padding: '12px',
             borderRadius: '50%',
             display: 'flex',
@@ -323,9 +317,9 @@ export default function Dashboard({
           }}>
             <FileSpreadsheet size={28} />
           </div>
-          <h3 style={{ fontSize: '1.05rem', fontWeight: 800, color: '#ffffff' }}>No Spreadsheet Found in Drive Folder</h3>
-          <p style={{ fontSize: '0.84rem', color: 'var(--color-zinc-300)', maxWidth: '440px', lineHeight: '1.5', margin: 0 }}>
-            The Google Drive folder for <strong style={{ color: 'var(--color-amber-400)' }}>&ldquo;{activeProject?.name || 'this project'}&rdquo;</strong> does not contain a tracking spreadsheet.
+          <h3 style={{ fontSize: '1.05rem', fontWeight: 800, color: 'var(--st-text)' }}>No Spreadsheet Found in Drive Folder</h3>
+          <p style={{ fontSize: '0.84rem', color: 'var(--st-muted)', maxWidth: '440px', lineHeight: '1.5', margin: 0 }}>
+            The Google Drive folder for <strong style={{ color: 'var(--st-gold)' }}>&ldquo;{activeProject?.name || 'this project'}&rdquo;</strong> does not contain a tracking spreadsheet.
           </p>
         </div>
       )}
@@ -333,17 +327,17 @@ export default function Dashboard({
       {error && data && (
         <div
           style={{
-            backgroundColor: 'rgba(24, 24, 27, 0.95)',
-            border: '1px solid rgba(241, 215, 167, 0.35)',
-            borderRadius: '10px',
+            backgroundColor: 'var(--st-panel-elevated)',
+            border: '1px solid var(--st-gold-border)',
+            borderRadius: '12px',
             padding: '10px 14px',
             display: 'flex',
             alignItems: 'center',
             justifyContent: 'space-between',
             gap: '12px',
             fontSize: '0.8rem',
-            color: 'var(--color-zinc-300)',
-            boxShadow: '0 4px 16px rgba(0,0,0,0.35)'
+            color: 'var(--st-text-secondary)',
+            boxShadow: 'var(--shadow-sm)'
           }}
         >
           <div style={{ display: 'flex', alignItems: 'center', gap: '8px', minWidth: 0, flex: 1 }}>

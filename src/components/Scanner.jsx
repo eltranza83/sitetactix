@@ -727,31 +727,33 @@ export default function Scanner({
   }
 
   return (
-    <div style={{ display: 'flex', flexDirection: 'column', gap: '20px' }}>
-      <h2 style={{ fontSize: '1.5rem', fontWeight: 700 }}>Scan Invoice or Check</h2>
+    <div style={{ display: 'flex', flexDirection: 'column', gap: '16px' }}>
+      <h2 className="font-editorial" style={{ fontSize: 'var(--text-heading)', lineHeight: 1.05, color: 'var(--st-text)', margin: 0 }}>
+        Scan Invoice or Check
+      </h2>
 
       {/* Errors are handled globally and displayed in App.jsx toast */}
 
       {loading ? (
         <div className="settings-card" style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', padding: '40px 20px', gap: '16px' }}>
           <div className="spinner"></div>
-          <div style={{ fontWeight: 600, color: 'var(--color-zinc-100)', display: 'flex', alignItems: 'center', gap: '8px' }}>
-            <Sparkles size={18} className="logo-icon" style={{ animation: 'pulse 1.5s infinite ease-in-out', color: 'var(--color-amber-500)' }} />
+          <div style={{ fontWeight: 600, fontSize: 'var(--text-body)', color: 'var(--st-text)', display: 'flex', alignItems: 'center', gap: '8px' }}>
+            <Sparkles size={18} className="logo-icon" style={{ color: 'var(--st-gold)' }} />
             {statusMessage}
           </div>
-          <p style={{ fontSize: '0.8rem', color: 'var(--color-zinc-500)', textAlign: 'center', maxWidth: '280px', margin: 0 }}>
+          <p style={{ fontSize: 'var(--text-sm)', color: 'var(--st-muted)', textAlign: 'center', maxWidth: '300px', margin: 0 }}>
             {batchProgress
               ? `${batchProgress.fileName} (${batchProgress.succeeded} saved to Drafts so far)`
               : 'Processing image and running OCR layout analysis.'}
           </p>
           {batchProgress && (
-            <div style={{ width: '100%', maxWidth: '260px', height: '6px', borderRadius: '999px', backgroundColor: 'rgba(255,255,255,0.08)', overflow: 'hidden' }}>
+            <div style={{ width: '100%', maxWidth: '280px', height: '6px', borderRadius: '999px', backgroundColor: 'var(--st-line)', overflow: 'hidden' }}>
               <div
                 style={{
                   width: `${Math.round((batchProgress.current / Math.max(1, batchProgress.total)) * 100)}%`,
                   height: '100%',
                   backgroundColor: 'var(--st-gold)',
-                  transition: 'width 0.25s ease'
+                  transition: 'width 220ms var(--ease-out)'
                 }}
               />
             </div>
@@ -760,36 +762,44 @@ export default function Scanner({
       ) : (
         <div 
           className="scan-area" 
-          style={{ padding: '28px 20px', cursor: 'default', display: 'flex', flexDirection: 'column', justifyContent: 'center', gap: '24px' }}
-          onClick={(e) => e.stopPropagation()} // prevent clicking background
+          onClick={(e) => e.stopPropagation()}
         >
-          <div style={{ display: 'flex', flexDirection: 'column', gap: '12px', width: '100%', maxWidth: '280px', margin: '0 auto' }}>
-            {/* Take Photo Button - triggers WebRTC camera */}
+          {/* Single Clear Primary CTA */}
+          <div style={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>
             <button 
               type="button" 
               onClick={startCamera}
               className="btn btn-primary"
-              style={{ padding: '14px', width: '100%' }}
+              style={{ padding: '15px 20px', width: '100%', borderRadius: '14px', fontSize: 'var(--text-body)' }}
             >
-              <Camera size={18} />
+              <Camera size={19} />
               Take Photo (Use Camera)
             </button>
+          </div>
 
-            {/* Choose Photo or File (supports single or multi-file batch PDF/photo upload) */}
-            <div style={{ position: 'relative', width: '100%' }}>
-              <button 
-                type="button" 
-                className="btn btn-secondary"
-                style={{ padding: '14px', width: '100%' }}
-              >
-                <ImageIcon size={18} />
-                Choose Photo or File
-              </button>
+          {/* Hairline-Separated Secondary Capture Flows (Zero Button Wall) */}
+          <div style={{ display: 'flex', flexDirection: 'column', borderTop: '1px solid var(--st-line)', paddingTop: '4px' }}>
+            {/* Choose Photo or File (single crop or multi-file batch PDF/photo) */}
+            <div style={{ position: 'relative', width: '100%', borderBottom: '1px solid var(--st-line)' }}>
+              <div className="scan-action-row" style={{ borderBottom: 'none' }}>
+                <div style={{ display: 'flex', alignItems: 'center', gap: '12px', minWidth: 0 }}>
+                  <div style={{ width: '36px', height: '36px', borderRadius: '10px', backgroundColor: 'var(--st-surface-well)', color: 'var(--st-text-secondary)', display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}>
+                    <ImageIcon size={18} />
+                  </div>
+                  <div style={{ display: 'flex', flexDirection: 'column', gap: '1px', minWidth: 0 }}>
+                    <span style={{ fontSize: 'var(--text-body)', fontWeight: 600, color: 'var(--st-text)' }}>Choose Photo or File</span>
+                    <span style={{ fontSize: 'var(--text-sm)', fontWeight: 400, color: 'var(--st-muted)', lineHeight: 1.35 }}>
+                      Pick 1 file to crop, or multiple PDFs and photos to batch-scan
+                    </span>
+                  </div>
+                </div>
+              </div>
               <input 
                 type="file" 
                 multiple
                 onChange={handleFileChange}
                 accept="image/*,application/pdf"
+                aria-label="Choose Photo or File"
                 style={{ 
                   position: 'absolute', 
                   top: 0, 
@@ -802,49 +812,53 @@ export default function Scanner({
                 }}
               />
             </div>
-            <p style={{ fontSize: '0.72rem', color: 'var(--color-zinc-500)', textAlign: 'center', margin: '-6px 0 2px', lineHeight: 1.35 }}>
-              Select 1 file to crop, or pick multiple PDFs &amp; photos to batch-scan straight into Drafts.
-            </p>
 
             {/* Voice Expense (No Receipt) — Tap once to talk, tap Stop to draft */}
             {voiceRecorder.isSupported && (
               voiceRecorder.isRecording ? (
                 <div
                   style={{
-                    borderRadius: '12px',
-                    padding: '12px',
-                    backgroundColor: 'rgba(239, 68, 68, 0.12)',
-                    border: '1.5px solid rgba(248, 113, 113, 0.65)',
+                    margin: '12px 0',
+                    borderRadius: '14px',
+                    padding: '14px 16px',
+                    backgroundColor: 'var(--st-redbg)',
+                    border: '1px solid var(--st-red-border)',
                     display: 'flex',
                     flexDirection: 'column',
-                    gap: '10px',
-                    boxShadow: '0 0 20px rgba(239, 68, 68, 0.18)'
+                    gap: '10px'
                   }}
                 >
                   <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '8px' }}>
-                    <span style={{ display: 'inline-flex', alignItems: 'center', gap: '7px', fontSize: '0.82rem', fontWeight: 700, color: '#fca5a5' }}>
-                      <span style={{ width: '9px', height: '9px', borderRadius: '50%', backgroundColor: '#ef4444', display: 'inline-block', animation: 'pulse 1.1s infinite ease-in-out' }} />
+                    <span style={{ display: 'inline-flex', alignItems: 'center', gap: '8px', fontSize: 'var(--text-body)', fontWeight: 700, color: 'var(--st-red)' }}>
+                      <span className="voice-wave-bars" aria-hidden="true">
+                        <span className="voice-wave-bar" />
+                        <span className="voice-wave-bar" />
+                        <span className="voice-wave-bar" />
+                        <span className="voice-wave-bar" />
+                        <span className="voice-wave-bar" />
+                      </span>
                       Listening...
                     </span>
-                    <span style={{ fontFamily: 'monospace', fontSize: '0.82rem', fontWeight: 700, color: '#fecaca' }}>
+                    <span className="tabular-nums" style={{ fontSize: 'var(--text-sm)', fontWeight: 700, color: 'var(--st-red)' }}>
                       {formatTimer(voiceRecorder.elapsedSeconds)}
                     </span>
                   </div>
-                  <p style={{ margin: 0, fontSize: '0.73rem', color: 'var(--color-zinc-300)', lineHeight: 1.35 }}>
-                    Say the store/sub, amount, payment method &amp; what it was for (EN or ES).
+                  <p style={{ margin: 0, fontSize: 'var(--text-sm)', color: 'var(--st-text-secondary)', lineHeight: 1.4 }}>
+                    Say the store or sub, amount, payment method, and what it was for (EN or ES).
                   </p>
                   <div style={{ display: 'flex', gap: '8px' }}>
                     <button
                       type="button"
                       onClick={voiceRecorder.stopRecording}
-                      className="btn btn-primary"
+                      className="btn"
                       style={{
                         flex: 1.6,
-                        padding: '11px 12px',
-                        backgroundColor: '#ef4444',
-                        borderColor: '#ef4444',
-                        color: '#fff',
-                        fontWeight: 700
+                        padding: '11px 14px',
+                        backgroundColor: 'var(--color-rose-600)',
+                        borderColor: 'var(--color-rose-600)',
+                        color: '#ffffff',
+                        fontWeight: 700,
+                        borderRadius: '12px'
                       }}
                     >
                       <Square size={14} fill="currentColor" />
@@ -854,7 +868,7 @@ export default function Scanner({
                       type="button"
                       onClick={voiceRecorder.cancelRecording}
                       className="btn btn-secondary"
-                      style={{ flex: 0.7, padding: '11px 10px' }}
+                      style={{ flex: 0.7, padding: '11px 10px', borderRadius: '12px' }}
                       title="Cancel recording"
                     >
                       <X size={15} />
@@ -866,18 +880,19 @@ export default function Scanner({
                 <button
                   type="button"
                   onClick={voiceRecorder.startRecording}
-                  className="btn btn-secondary"
-                  style={{
-                    padding: '13px 14px',
-                    width: '100%',
-                    borderColor: 'rgba(212, 183, 135, 0.5)',
-                    color: 'var(--st-gold)',
-                    backgroundColor: 'rgba(212, 183, 135, 0.1)',
-                    fontWeight: 700
-                  }}
+                  className="scan-action-row"
                 >
-                  <Mic size={17} />
-                  Voice Log Expense (No Receipt)
+                  <div style={{ display: 'flex', alignItems: 'center', gap: '12px', minWidth: 0 }}>
+                    <div style={{ width: '36px', height: '36px', borderRadius: '10px', backgroundColor: 'var(--st-gold-bg)', color: 'var(--st-gold)', display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}>
+                      <Mic size={18} />
+                    </div>
+                    <div style={{ display: 'flex', flexDirection: 'column', gap: '1px', minWidth: 0 }}>
+                      <span style={{ fontSize: 'var(--text-body)', fontWeight: 600, color: 'var(--st-text)' }}>Voice Log Expense (No Receipt)</span>
+                      <span style={{ fontSize: 'var(--text-sm)', fontWeight: 400, color: 'var(--st-muted)', lineHeight: 1.35 }}>
+                        Speak store, amount, and phase in English or Spanish
+                      </span>
+                    </div>
+                  </div>
                 </button>
               )
             )}
@@ -886,30 +901,32 @@ export default function Scanner({
             {lastVoiceSummary && !voiceRecorder.isRecording && (
               <div
                 style={{
-                  borderRadius: '10px',
-                  padding: '10px 12px',
-                  backgroundColor: 'rgba(74, 222, 128, 0.1)',
-                  border: '1px solid rgba(74, 222, 128, 0.35)',
+                  margin: '10px 0',
+                  borderRadius: '12px',
+                  padding: '12px 14px',
+                  backgroundColor: 'var(--st-greenbg)',
+                  border: '1px solid var(--st-green-border)',
                   display: 'flex',
                   flexDirection: 'column',
-                  gap: '6px'
+                  gap: '6px',
+                  textAlign: 'left'
                 }}
               >
                 <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', gap: '8px' }}>
-                  <span style={{ fontSize: '0.78rem', fontWeight: 700, color: '#86efac', lineHeight: 1.35 }}>
+                  <span style={{ fontSize: 'var(--text-sm)', fontWeight: 700, color: 'var(--st-green)', lineHeight: 1.4 }}>
                     ✓ {lastVoiceSummary.summary}
                   </span>
                   <button
                     type="button"
                     onClick={() => setLastVoiceSummary(null)}
-                    style={{ background: 'transparent', border: 'none', color: 'var(--color-zinc-400)', cursor: 'pointer', padding: '2px' }}
+                    style={{ background: 'transparent', border: 'none', color: 'var(--st-muted)', cursor: 'pointer', padding: '2px' }}
                     aria-label="Dismiss voice summary"
                   >
-                    <X size={13} />
+                    <X size={14} />
                   </button>
                 </div>
                 {lastVoiceSummary.transcript && (
-                  <span style={{ fontSize: '0.7rem', color: 'var(--color-zinc-400)', fontStyle: 'italic', lineHeight: 1.3 }}>
+                  <span style={{ fontSize: 'var(--text-sm)', color: 'var(--st-text-secondary)', fontStyle: 'italic', lineHeight: 1.35 }}>
                     &ldquo;{lastVoiceSummary.transcript}&rdquo;
                   </span>
                 )}
@@ -919,12 +936,12 @@ export default function Scanner({
                     onClick={onOpenDrafts}
                     style={{
                       alignSelf: 'flex-start',
-                      background: 'rgba(74, 222, 128, 0.16)',
-                      border: '1px solid rgba(74, 222, 128, 0.38)',
-                      color: '#86efac',
-                      borderRadius: '6px',
-                      padding: '4px 9px',
-                      fontSize: '0.7rem',
+                      background: 'var(--st-panel)',
+                      border: '1px solid var(--st-green-border)',
+                      color: 'var(--st-green)',
+                      borderRadius: '8px',
+                      padding: '5px 11px',
+                      fontSize: 'var(--text-sm)',
                       fontWeight: 700,
                       cursor: 'pointer'
                     }}
@@ -940,18 +957,19 @@ export default function Scanner({
               <button
                 type="button"
                 onClick={onManualEntry}
-                className="btn btn-secondary"
-                style={{
-                  padding: '12px 14px',
-                  width: '100%',
-                  borderStyle: 'dashed',
-                  borderColor: 'rgba(212, 183, 135, 0.3)',
-                  color: 'var(--color-zinc-300)',
-                  backgroundColor: 'rgba(255, 255, 255, 0.02)'
-                }}
+                className="scan-action-row"
               >
-                <PenLine size={16} />
-                Type Expense (No Receipt)
+                <div style={{ display: 'flex', alignItems: 'center', gap: '12px', minWidth: 0 }}>
+                  <div style={{ width: '36px', height: '36px', borderRadius: '10px', backgroundColor: 'var(--st-surface-well)', color: 'var(--st-text-secondary)', display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}>
+                    <PenLine size={17} />
+                  </div>
+                  <div style={{ display: 'flex', flexDirection: 'column', gap: '1px', minWidth: 0 }}>
+                    <span style={{ fontSize: 'var(--text-body)', fontWeight: 600, color: 'var(--st-text)' }}>Type Expense (No Receipt)</span>
+                    <span style={{ fontSize: 'var(--text-sm)', fontWeight: 400, color: 'var(--st-muted)', lineHeight: 1.35 }}>
+                      Log cash, Zelle, or manual entry directly
+                    </span>
+                  </div>
+                </div>
               </button>
             )}
           </div>

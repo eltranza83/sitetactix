@@ -10,7 +10,7 @@ function getCategoryColor(catName) {
   const norm = (v) => String(v || '').toLowerCase().replace(/[^a-z0-9]+/g, '');
   const target = norm(catName);
   const found = TRADE_CATEGORIES.find(c => norm(c.name) === target || norm(c.key) === target);
-  return found?.color || '#d4b787';
+  return found?.color || '#8A652A';
 }
 
 function hasPhysicalSitePhotos(catName) {
@@ -30,68 +30,34 @@ function PhaseMetricGroup({ sub }) {
   const hasPhaseActivity = totalNum > 0 || matNum > 0 || labNum > 0;
 
   return (
-    <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, minmax(0, 1fr))', gap: '6px', width: '100%', boxSizing: 'border-box' }}>
-      <div style={{
-        fontWeight: 600,
-        fontFamily: 'var(--font-sans)',
-        color: hasPhaseActivity ? 'var(--st-gold)' : 'var(--st-muted)',
-        backgroundColor: hasPhaseActivity ? 'rgba(212, 183, 135, 0.12)' : 'rgba(0, 0, 0, 0.25)',
-        padding: '3px 4px',
-        borderRadius: '5px',
-        border: hasPhaseActivity ? '1px solid rgba(212, 183, 135, 0.25)' : '1px solid var(--st-line)',
-        fontSize: 'clamp(0.58rem, 2vw, 0.66rem)',
-        textAlign: 'center',
-        whiteSpace: 'nowrap',
-        overflow: 'hidden',
-        textOverflow: 'ellipsis',
-        minWidth: 0,
-        boxSizing: 'border-box'
-      }}>
-        Mat: {safeFormat(sub.totalMaterial || 0)}
+    <div
+      className="tabular-nums"
+      style={{
+        display: 'flex',
+        alignItems: 'center',
+        justifyContent: 'space-between',
+        gap: '10px',
+        flexWrap: 'wrap',
+        fontSize: 'var(--text-sm)',
+        color: 'var(--st-muted)'
+      }}
+    >
+      <div style={{ display: 'flex', alignItems: 'center', gap: '12px', flexWrap: 'wrap' }}>
+        <span>
+          Mat <strong style={{ color: hasPhaseActivity ? 'var(--st-gold)' : 'var(--st-muted)', fontWeight: 600 }}>{safeFormat(sub.totalMaterial || 0)}</strong>
+        </span>
+        <span>
+          Lab <strong style={{ color: hasPhaseActivity ? 'var(--st-blue)' : 'var(--st-muted)', fontWeight: 600 }}>{safeFormat(sub.totalLabor || 0)}</strong>
+        </span>
       </div>
-
-      <div style={{
-        fontWeight: 600,
-        fontFamily: 'var(--font-sans)',
-        color: hasPhaseActivity ? '#7dd3fc' : 'var(--st-muted)',
-        backgroundColor: hasPhaseActivity ? 'rgba(56, 189, 248, 0.12)' : 'rgba(0, 0, 0, 0.25)',
-        padding: '3px 4px',
-        borderRadius: '5px',
-        border: hasPhaseActivity ? '1px solid rgba(56, 189, 248, 0.25)' : '1px solid var(--st-line)',
-        fontSize: 'clamp(0.58rem, 2vw, 0.66rem)',
-        textAlign: 'center',
-        whiteSpace: 'nowrap',
-        overflow: 'hidden',
-        textOverflow: 'ellipsis',
-        minWidth: 0,
-        boxSizing: 'border-box'
-      }}>
-        Lab: {safeFormat(sub.totalLabor || 0)}
-      </div>
-
-      <div style={{
-        fontWeight: 600,
-        fontFamily: 'var(--font-sans)',
-        color: hasPhaseActivity ? '#86efac' : 'var(--st-muted)',
-        backgroundColor: hasPhaseActivity ? 'rgba(74, 222, 128, 0.12)' : 'rgba(0, 0, 0, 0.25)',
-        padding: '3px 4px',
-        borderRadius: '5px',
-        border: hasPhaseActivity ? '1px solid rgba(74, 222, 128, 0.25)' : '1px solid var(--st-line)',
-        fontSize: 'clamp(0.58rem, 2vw, 0.66rem)',
-        textAlign: 'center',
-        whiteSpace: 'nowrap',
-        overflow: 'hidden',
-        textOverflow: 'ellipsis',
-        minWidth: 0,
-        boxSizing: 'border-box'
-      }}>
-        Total: {safeFormat(phaseTotal)}
-      </div>
+      <strong style={{ color: hasPhaseActivity ? 'var(--st-green)' : 'var(--st-muted)', fontWeight: 700 }}>
+        Total {safeFormat(phaseTotal)}
+      </strong>
     </div>
   );
 }
 
-function TransactionRowItem({ payment, onOpenReceiptPdf }) {
+function TransactionRowItem({ payment, onOpenReceiptPdf, isLast }) {
   const matVal = payment.rawMaterial ?? parseCurrencyNumber(payment.materialCost);
   const labVal = payment.rawLabor ?? parseCurrencyNumber(payment.laborCost);
   const isLabor = labVal !== 0 && matVal === 0;
@@ -108,44 +74,38 @@ function TransactionRowItem({ payment, onOpenReceiptPdf }) {
         display: 'flex',
         justifyContent: 'space-between',
         alignItems: 'center',
-        gap: '8px',
-        padding: '7px 9px',
-        borderRadius: '6px',
-        backgroundColor: 'var(--st-panel)',
-        border: '1px solid var(--st-line)',
+        gap: '10px',
+        padding: '9px 2px',
+        borderBottom: isLast ? 'none' : '1px solid var(--st-line-subtle)',
         width: '100%',
         boxSizing: 'border-box'
       }}
     >
       <div style={{ flex: 1, minWidth: 0 }}>
-        <div style={{ fontWeight: 600, fontSize: '0.76rem', color: 'var(--st-text)', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
+        <div style={{ fontWeight: 600, fontSize: 'var(--text-sm)', color: 'var(--st-text)', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
           {payment.vendor}
         </div>
         {payment.description && (
-          <div style={{ fontSize: '0.7rem', color: 'var(--color-zinc-400)', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap', marginTop: '1px' }}>
+          <div style={{ fontSize: 'var(--text-sm)', color: 'var(--st-muted)', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap', marginTop: '1px' }}>
             {payment.description}
           </div>
         )}
         {paymentMeta && (
-          <div style={{ fontSize: '0.66rem', color: 'var(--st-muted)', marginTop: '2px' }}>
+          <div style={{ fontSize: '0.76rem', color: 'var(--st-muted)', marginTop: '2px' }}>
             {paymentMeta}
           </div>
         )}
       </div>
 
-      <div style={{ display: 'flex', alignItems: 'center', gap: '6px', flexShrink: 0 }}>
+      <div className="tabular-nums" style={{ display: 'flex', alignItems: 'center', gap: '8px', flexShrink: 0 }}>
         <span style={{
-          fontSize: '0.62rem',
+          fontSize: '0.76rem',
           fontWeight: 700,
-          textTransform: 'uppercase',
-          padding: '2px 5px',
-          borderRadius: '4px',
-          color: isLabor ? '#7dd3fc' : 'var(--st-gold)',
-          backgroundColor: isLabor ? 'rgba(56, 189, 248, 0.12)' : 'rgba(212, 183, 135, 0.12)'
+          color: isLabor ? 'var(--st-blue)' : 'var(--st-gold)'
         }}>
-          {isLabor ? 'Lab' : 'Mat'}
+          {isLabor ? 'Labor' : 'Mat'}
         </span>
-        <span style={{ fontWeight: 700, fontSize: '0.78rem', color: isLabor ? '#7dd3fc' : 'var(--st-text)' }}>
+        <span style={{ fontWeight: 700, fontSize: 'var(--text-sm)', color: isLabor ? 'var(--st-blue)' : 'var(--st-text)' }}>
           {formatMoney(displayAmt)}
         </span>
         {payment.receiptUrl && onOpenReceiptPdf && (
@@ -158,16 +118,16 @@ function TransactionRowItem({ payment, onOpenReceiptPdf }) {
             className="btn btn-secondary"
             style={{
               width: 'auto',
-              padding: '3px 7px',
-              fontSize: '0.68rem',
-              borderRadius: '5px',
+              padding: '4px 8px',
+              fontSize: '0.76rem',
+              borderRadius: '8px',
               display: 'inline-flex',
               alignItems: 'center',
-              gap: '3px'
+              gap: '4px'
             }}
             title="Open scanned receipt PDF"
           >
-            <FileText size={11} />
+            <FileText size={12} />
             <span>PDF</span>
           </button>
         )}
@@ -177,10 +137,10 @@ function TransactionRowItem({ payment, onOpenReceiptPdf }) {
 }
 
 /**
- * Option 3 (Smart Hybrid):
- * - Master Category Header (colored left stripe + full title + big Category Total on right + Mat • Lab • Phases row)
- * - Indented child phases: active phases show 3-column Mat | Lab | Total pills; untouched $0 phases stay quiet 1-line rows
- * - Expanding any phase shows ONLY the clean Phase Expenses list (Sub contract quotes/balances live up in Contractor Balance Lookup)
+ * Architectural Trade Sections & Phase Ledger:
+ * - Unified alabaster/obsidian surface with crisp 1px hairline dividers (no nested card cages)
+ * - Master Category header with colored trade stripe, clean typographic totals, and smooth reveal
+ * - Expanding a phase shows the clean hairline Phase Expenses list
  */
 export default function DashboardTradeSections({
   categories = [],
@@ -209,13 +169,19 @@ export default function DashboardTradeSections({
   });
 
   return (
-    <div>
-      <h3 style={{ fontFamily: 'var(--font-display)', fontSize: '0.98rem', fontWeight: 700, color: 'var(--st-text)', marginBottom: '10px' }}>
+    <div style={{ display: 'flex', flexDirection: 'column', gap: '10px' }}>
+      <h3 style={{ fontFamily: 'var(--font-display)', fontSize: 'var(--text-subhead)', fontWeight: 700, color: 'var(--st-text)', margin: 0 }}>
         Trade Sections &amp; Phase Totals
       </h3>
 
-      <div style={{ display: 'flex', flexDirection: 'column', gap: '10px' }}>
-        {sortedCategories.map((cat) => {
+      <div style={{
+        backgroundColor: 'var(--st-panel)',
+        border: '1px solid var(--st-line)',
+        borderRadius: 'var(--border-radius)',
+        boxShadow: 'var(--shadow-sm)',
+        overflow: 'hidden'
+      }}>
+        {sortedCategories.map((cat, catIdx) => {
           const isExpanded = !!expandedCategories[cat.name];
           const catSubs = safeSubcontractors.filter(sub => sub.category === cat.name);
           const catPaid = parseCurrencyNumber(cat.totalPaid);
@@ -223,53 +189,40 @@ export default function DashboardTradeSections({
           const catLab = parseCurrencyNumber(cat.totalLabor);
           const hasCatActivity = catPaid > 0 || catMat > 0 || catLab > 0;
           const accentColor = getCategoryColor(cat.name);
+          const isLastCat = catIdx === sortedCategories.length - 1;
 
           return (
             <div
               key={cat.name}
               style={{
-                border: isExpanded
-                  ? '1px solid rgba(212, 183, 135, 0.48)'
-                  : (hasCatActivity ? '1px solid var(--st-line)' : '1px solid rgba(255, 255, 255, 0.05)'),
+                borderBottom: isLastCat ? 'none' : '1px solid var(--st-line)',
                 borderLeft: hasCatActivity || isExpanded
-                  ? `4px solid ${accentColor}`
-                  : '4px solid rgba(255, 255, 255, 0.12)',
-                borderRadius: '11px',
-                overflow: 'hidden',
-                backgroundColor: 'var(--st-panel)',
-                backdropFilter: 'blur(12px)',
-                WebkitBackdropFilter: 'blur(12px)',
-                boxShadow: isExpanded
-                  ? '0 8px 24px rgba(0, 0, 0, 0.42)'
-                  : '0 2px 8px rgba(0, 0, 0, 0.2)',
-                transition: 'all 0.25s ease'
+                  ? `3px solid ${accentColor}`
+                  : '3px solid transparent',
+                transition: 'border-color 180ms var(--ease-out)'
               }}
             >
               {/* Master Category Header */}
               <div
                 onClick={() => onToggleCategory(cat.name)}
                 style={{
-                  padding: '13px 14px',
+                  padding: '15px 18px',
                   display: 'flex',
                   flexDirection: 'column',
-                  gap: '6px',
+                  gap: '5px',
                   cursor: 'pointer',
                   userSelect: 'none',
-                  background: isExpanded
-                    ? 'linear-gradient(90deg, rgba(212, 183, 135, 0.09) 0%, rgba(255, 255, 255, 0.02) 100%)'
-                    : (hasCatActivity ? 'linear-gradient(90deg, rgba(255, 255, 255, 0.03) 0%, transparent 100%)' : 'transparent'),
+                  background: isExpanded ? 'var(--st-gold-bg)' : 'transparent',
                   borderBottom: isExpanded ? '1px solid var(--st-line)' : 'none',
-                  transition: 'background 0.2s ease'
+                  transition: 'background-color 160ms var(--ease-out)'
                 }}
               >
-                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '8px' }}>
+                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '10px' }}>
                   <span style={{
                     fontFamily: 'var(--font-display)',
-                    fontSize: 'clamp(0.77rem, 3.4vw, 0.92rem)',
-                    fontWeight: 800,
-                    color: hasCatActivity || isExpanded ? '#ffffff' : 'var(--st-muted)',
-                    textTransform: 'uppercase',
-                    letterSpacing: '0.03em',
+                    fontSize: 'var(--text-body)',
+                    fontWeight: 700,
+                    color: hasCatActivity || isExpanded ? 'var(--st-text)' : 'var(--st-muted)',
                     lineHeight: 1.25,
                     minWidth: 0,
                     flex: 1
@@ -277,13 +230,11 @@ export default function DashboardTradeSections({
                     {cat.name}
                   </span>
 
-                  <div style={{ display: 'flex', alignItems: 'center', gap: '6px', flexShrink: 0 }}>
+                  <div className="tabular-nums" style={{ display: 'flex', alignItems: 'center', gap: '8px', flexShrink: 0 }}>
                     <span style={{
-                      fontFamily: 'var(--font-display)',
-                      fontSize: hasCatActivity ? 'clamp(0.92rem, 4vw, 1.06rem)' : '0.85rem',
-                      fontWeight: 800,
-                      color: hasCatActivity ? '#86efac' : 'var(--st-muted)',
-                      letterSpacing: '-0.01em',
+                      fontSize: 'var(--text-body)',
+                      fontWeight: 700,
+                      color: hasCatActivity ? 'var(--st-green)' : 'var(--st-muted)',
                       whiteSpace: 'nowrap'
                     }}>
                       {safeFormat(cat.totalPaid || 0)}
@@ -294,219 +245,201 @@ export default function DashboardTradeSections({
                   </div>
                 </div>
 
-                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '8px', flexWrap: 'wrap', fontSize: '0.7rem', color: 'var(--st-muted)' }}>
-                  <div style={{ display: 'flex', alignItems: 'center', gap: '12px', flexWrap: 'wrap' }}>
-                    <span style={{ display: 'inline-flex', alignItems: 'center', gap: '4px' }}>
-                      <span style={{ width: '5px', height: '5px', borderRadius: '50%', backgroundColor: hasCatActivity ? 'var(--st-gold)' : 'rgba(255,255,255,0.18)' }} />
-                      <span>Mat: <strong style={{ color: hasCatActivity ? 'var(--st-gold)' : 'var(--st-muted)', fontWeight: 600 }}>{safeFormat(cat.totalMaterial || 0)}</strong></span>
+                <div className="tabular-nums" style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '10px', flexWrap: 'wrap', fontSize: 'var(--text-sm)', color: 'var(--st-muted)' }}>
+                  <div style={{ display: 'flex', alignItems: 'center', gap: '14px', flexWrap: 'wrap' }}>
+                    <span>
+                      Mat <strong style={{ color: hasCatActivity ? 'var(--st-gold)' : 'var(--st-muted)', fontWeight: 600 }}>{safeFormat(cat.totalMaterial || 0)}</strong>
                     </span>
-                    <span style={{ display: 'inline-flex', alignItems: 'center', gap: '4px' }}>
-                      <span style={{ width: '5px', height: '5px', borderRadius: '50%', backgroundColor: hasCatActivity ? '#7dd3fc' : 'rgba(255,255,255,0.18)' }} />
-                      <span>Lab: <strong style={{ color: hasCatActivity ? '#7dd3fc' : 'var(--st-muted)', fontWeight: 600 }}>{safeFormat(cat.totalLabor || 0)}</strong></span>
+                    <span>
+                      Lab <strong style={{ color: hasCatActivity ? 'var(--st-blue)' : 'var(--st-muted)', fontWeight: 600 }}>{safeFormat(cat.totalLabor || 0)}</strong>
                     </span>
                   </div>
 
-                  <span style={{ fontSize: '0.66rem', fontWeight: 600, color: 'var(--st-muted)' }}>
-                    {cat.phasesCount} {cat.phasesCount === 1 ? 'Phase' : 'Phases'}
+                  <span style={{ fontWeight: 500, color: 'var(--st-muted)' }}>
+                    {cat.phasesCount} {cat.phasesCount === 1 ? 'phase' : 'phases'}
                   </span>
                 </div>
               </div>
 
-              {/* Indented Phases Drawer */}
+              {/* Clean Hairline Phases Ledger */}
               {isExpanded && (
                 <div style={{
-                  padding: '10px 10px 10px 11px',
-                  backgroundColor: 'rgba(8, 9, 11, 0.72)'
+                  padding: '4px 18px 8px 22px',
+                  backgroundColor: 'var(--st-surface-well)'
                 }}>
-                  <div style={{
-                    paddingLeft: '9px',
-                    borderLeft: `2px solid ${accentColor}45`,
-                    display: 'flex',
-                    flexDirection: 'column',
-                    gap: '8px'
-                  }}>
-                    {catSubs.map(sub => {
-                      const cleanPayee = String(sub.payee || '').trim();
-                      const cleanPhase = String(sub.phase || '').trim();
-                      const hasV2Contracts = Array.isArray(sub.contracts) && sub.contracts.length > 0;
-                      const hasLegacyContract = !Array.isArray(sub.contracts) && Boolean(
-                        cleanPayee &&
-                        cleanPayee.toLowerCase() !== cleanPhase.toLowerCase() &&
-                        !cleanPayee.toLowerCase().endsWith('payee') &&
-                        cleanPayee.toLowerCase() !== `${cleanPhase.toLowerCase()} payee` &&
-                        parseCurrencyNumber(sub.originalQuote) > 0
-                      );
-                      const hasContract = hasV2Contracts || hasLegacyContract;
-                      const displayPayee = hasContract ? cleanPayee : null;
-                      const isPhaseOpen = !!expandedPhases[sub.id];
-                      const allPhasePayments = Array.isArray(sub.payments) ? [...sub.payments].reverse() : [];
+                  {catSubs.map((sub, subIdx) => {
+                    const cleanPayee = String(sub.payee || '').trim();
+                    const cleanPhase = String(sub.phase || '').trim();
+                    const hasV2Contracts = Array.isArray(sub.contracts) && sub.contracts.length > 0;
+                    const hasLegacyContract = !Array.isArray(sub.contracts) && Boolean(
+                      cleanPayee &&
+                      cleanPayee.toLowerCase() !== cleanPhase.toLowerCase() &&
+                      !cleanPayee.toLowerCase().endsWith('payee') &&
+                      cleanPayee.toLowerCase() !== `${cleanPhase.toLowerCase()} payee` &&
+                      parseCurrencyNumber(sub.originalQuote) > 0
+                    );
+                    const hasContract = hasV2Contracts || hasLegacyContract;
+                    const displayPayee = hasContract ? cleanPayee : null;
+                    const isPhaseOpen = !!expandedPhases[sub.id];
+                    const allPhasePayments = Array.isArray(sub.payments) ? [...sub.payments].reverse() : [];
 
-                      const phaseMat = parseCurrencyNumber(sub.totalMaterial);
-                      const phaseLab = parseCurrencyNumber(sub.totalLabor);
-                      const phaseTotal = parseCurrencyNumber(sub.totalSpent || (phaseMat + phaseLab));
-                      const isPhaseActive = hasContract || phaseTotal > 0 || phaseMat > 0 || phaseLab > 0;
+                    const phaseMat = parseCurrencyNumber(sub.totalMaterial);
+                    const phaseLab = parseCurrencyNumber(sub.totalLabor);
+                    const phaseTotal = parseCurrencyNumber(sub.totalSpent || (phaseMat + phaseLab));
+                    const isPhaseActive = hasContract || phaseTotal > 0 || phaseMat > 0 || phaseLab > 0;
+                    const isLastSub = subIdx === catSubs.length - 1;
 
-                      return (
+                    return (
+                      <div
+                        key={sub.id}
+                        style={{
+                          display: 'flex',
+                          flexDirection: 'column',
+                          borderBottom: isLastSub ? 'none' : '1px solid var(--st-line)'
+                        }}
+                      >
+                        {/* Phase Row */}
                         <div
-                          key={sub.id}
+                          onClick={() => togglePhase(sub.id)}
+                          className="project-profile-row"
                           style={{
                             display: 'flex',
                             flexDirection: 'column',
-                            borderRadius: '9px',
-                            backgroundColor: isPhaseActive ? 'var(--st-soft)' : 'rgba(255, 255, 255, 0.015)',
-                            fontSize: '0.78rem',
-                            border: isPhaseOpen
-                              ? '1px solid rgba(212, 183, 135, 0.45)'
-                              : (isPhaseActive ? '1px solid var(--st-line)' : '1px solid rgba(255, 255, 255, 0.05)'),
-                            overflow: 'hidden',
-                            transition: 'all 0.2s cubic-bezier(0.4, 0, 0.2, 1)'
+                            gap: '5px',
+                            padding: isPhaseActive ? '12px 4px' : '10px 4px',
+                            cursor: 'pointer'
                           }}
                         >
-                          {/* Phase Header */}
-                          <div
-                            onClick={() => togglePhase(sub.id)}
-                            className="project-profile-row"
-                            style={{
-                              display: 'flex',
-                              flexDirection: 'column',
-                              gap: '6px',
-                              padding: isPhaseActive ? '10px 11px' : '8px 11px',
-                              cursor: 'pointer'
-                            }}
-                          >
-                            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '8px', width: '100%' }}>
-                              <span style={{
-                                fontFamily: 'var(--font-sans)',
-                                fontWeight: isPhaseActive ? 600 : 500,
-                                color: isPhaseActive ? 'var(--st-text)' : 'var(--st-muted)',
-                                fontSize: isPhaseActive ? '0.84rem' : '0.78rem',
-                                minWidth: 0,
-                                flex: 1,
-                                overflow: 'hidden',
-                                textOverflow: 'ellipsis',
-                                whiteSpace: 'nowrap'
-                              }}>
-                                {sub.phase}
-                              </span>
+                          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '8px', width: '100%' }}>
+                            <span style={{
+                              fontWeight: isPhaseActive ? 600 : 500,
+                              color: isPhaseActive ? 'var(--st-text)' : 'var(--st-muted)',
+                              fontSize: 'var(--text-sm)',
+                              minWidth: 0,
+                              flex: 1,
+                              overflow: 'hidden',
+                              textOverflow: 'ellipsis',
+                              whiteSpace: 'nowrap'
+                            }}>
+                              {sub.phase}
+                            </span>
 
-                              <div style={{ display: 'flex', alignItems: 'center', gap: '6px', flexShrink: 0 }}>
-                                {!isPhaseActive && (
-                                  <span style={{ fontSize: '0.72rem', color: 'var(--st-muted)', opacity: 0.75 }}>$0</span>
-                                )}
-                                {allPhasePayments.length > 0 && (
-                                  <span style={{ fontSize: '0.66rem', color: 'var(--st-muted)', fontWeight: 600 }}>
-                                    ({allPhasePayments.length})
-                                  </span>
-                                )}
-                                {isPhaseOpen
-                                  ? <ChevronUp size={14} style={{ color: 'var(--st-gold)' }} />
-                                  : <ChevronDown size={14} style={{ color: 'var(--st-muted)', opacity: isPhaseActive ? 1 : 0.6 }} />}
-                              </div>
+                            <div className="tabular-nums" style={{ display: 'flex', alignItems: 'center', gap: '6px', flexShrink: 0 }}>
+                              {!isPhaseActive && (
+                                <span style={{ fontSize: 'var(--text-sm)', color: 'var(--st-muted)' }}>$0</span>
+                              )}
+                              {allPhasePayments.length > 0 && (
+                                <span style={{ fontSize: '0.78rem', color: 'var(--st-muted)', fontWeight: 600 }}>
+                                  ({allPhasePayments.length})
+                                </span>
+                              )}
+                              {isPhaseOpen
+                                ? <ChevronUp size={15} style={{ color: 'var(--st-gold)' }} />
+                                : <ChevronDown size={15} style={{ color: 'var(--st-muted)' }} />}
                             </div>
-
-                            {/* Left-aligned tappable Subcontractor link (~200px away from the right-side expand arrow so thumbs never mis-tap) */}
-                            {displayPayee && (
-                              <div style={{ display: 'flex', alignItems: 'center' }}>
-                                {onSelectSubcontractor ? (
-                                  <button
-                                    type="button"
-                                    onClick={(e) => {
-                                      e.stopPropagation();
-                                      onSelectSubcontractor(sub);
-                                    }}
-                                    style={{
-                                      background: 'transparent',
-                                      border: 'none',
-                                      color: 'var(--st-gold)',
-                                      padding: '2px 0',
-                                      fontSize: '0.75rem',
-                                      fontWeight: 600,
-                                      cursor: 'pointer',
-                                      display: 'inline-flex',
-                                      alignItems: 'center',
-                                      gap: '4px',
-                                      maxWidth: '100%'
-                                    }}
-                                    title="Open Contract Balance above"
-                                  >
-                                    <span style={{ overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap', textDecoration: 'underline', textDecorationColor: 'rgba(212, 183, 135, 0.45)', textUnderlineOffset: '3px' }}>
-                                      {displayPayee}
-                                    </span>
-                                    <span style={{ fontSize: '0.74rem', fontWeight: 700, flexShrink: 0 }}>↗</span>
-                                  </button>
-                                ) : (
-                                  <span style={{ fontSize: '0.75rem', fontWeight: 600, color: 'var(--st-gold)' }}>
-                                    {displayPayee}
-                                  </span>
-                                )}
-                              </div>
-                            )}
-
-                            {isPhaseActive && <PhaseMetricGroup sub={sub} />}
                           </div>
 
-                          {/* Simple, Uniform Phase Expenses List */}
-                          {isPhaseOpen && (
-                            <div style={{
-                              borderTop: '1px solid var(--st-line)',
-                              backgroundColor: 'rgba(0, 0, 0, 0.32)',
-                              padding: '10px 11px',
-                              display: 'flex',
-                              flexDirection: 'column',
-                              gap: '8px'
-                            }}>
-                              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '8px', flexWrap: 'wrap' }}>
-                                <span style={{ fontSize: '0.67rem', fontWeight: 700, color: 'var(--st-gold)', textTransform: 'uppercase', letterSpacing: '0.04em' }}>
-                                  Phase Expenses ({allPhasePayments.length})
-                                </span>
-                                {onViewPhasePhotos && hasPhysicalSitePhotos(sub.category) && (
-                                  <button
-                                    type="button"
-                                    onClick={(e) => {
-                                      e.stopPropagation();
-                                      onViewPhasePhotos({ category: sub.category, phase: sub.phase });
-                                    }}
-                                    style={{
-                                      background: 'rgba(212, 183, 135, 0.1)',
-                                      border: '1px solid rgba(212, 183, 135, 0.3)',
-                                      color: 'var(--st-gold)',
-                                      borderRadius: '14px',
-                                      padding: '4px 9px',
-                                      fontSize: '0.68rem',
-                                      fontWeight: 600,
-                                      cursor: 'pointer',
-                                      display: 'inline-flex',
-                                      alignItems: 'center',
-                                      gap: '4px'
-                                    }}
-                                  >
-                                    <Camera size={11} />
-                                    <span>Photos</span>
-                                  </button>
-                                )}
-                              </div>
-
-                              {allPhasePayments.length === 0 ? (
-                                <div style={{ fontSize: '0.73rem', color: 'var(--color-zinc-500)', fontStyle: 'italic', padding: '4px 0' }}>
-                                  No receipts or checks recorded in this phase yet.
-                                </div>
+                          {displayPayee && (
+                            <div style={{ display: 'flex', alignItems: 'center' }}>
+                              {onSelectSubcontractor ? (
+                                <button
+                                  type="button"
+                                  onClick={(e) => {
+                                    e.stopPropagation();
+                                    onSelectSubcontractor(sub);
+                                  }}
+                                  style={{
+                                    background: 'transparent',
+                                    border: 'none',
+                                    color: 'var(--st-gold)',
+                                    padding: '2px 0',
+                                    fontSize: 'var(--text-sm)',
+                                    fontWeight: 600,
+                                    cursor: 'pointer',
+                                    display: 'inline-flex',
+                                    alignItems: 'center',
+                                    gap: '4px',
+                                    maxWidth: '100%'
+                                  }}
+                                  title="Open Contract Balance above"
+                                >
+                                  <span style={{ overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap', textDecoration: 'underline', textDecorationColor: 'var(--st-gold-border)', textUnderlineOffset: '3px' }}>
+                                    {displayPayee}
+                                  </span>
+                                  <span style={{ fontWeight: 700, flexShrink: 0 }}>↗</span>
+                                </button>
                               ) : (
-                                <div style={{ display: 'flex', flexDirection: 'column', gap: '6px', maxHeight: '260px', overflowY: 'auto', width: '100%' }}>
-                                  {allPhasePayments.map((p, idx) => (
-                                    <TransactionRowItem
-                                      key={`tx_${p.rowNumber || idx}_${p.vendor}`}
-                                      payment={p}
-                                      onOpenReceiptPdf={onOpenReceiptPdf}
-                                    />
-                                  ))}
-                                </div>
+                                <span style={{ fontSize: 'var(--text-sm)', fontWeight: 600, color: 'var(--st-gold)' }}>
+                                  {displayPayee}
+                                </span>
                               )}
                             </div>
                           )}
+
+                          {isPhaseActive && <PhaseMetricGroup sub={sub} />}
                         </div>
-                      );
-                    })}
-                  </div>
+
+                        {/* Phase Expenses List */}
+                        {isPhaseOpen && (
+                          <div style={{
+                            borderTop: '1px solid var(--st-line-subtle)',
+                            padding: '10px 4px 12px 12px',
+                            display: 'flex',
+                            flexDirection: 'column',
+                            gap: '6px'
+                          }}>
+                            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '8px', flexWrap: 'wrap' }}>
+                              <span style={{ fontSize: '0.78rem', fontWeight: 700, color: 'var(--st-gold)' }}>
+                                Phase expenses ({allPhasePayments.length})
+                              </span>
+                              {onViewPhasePhotos && hasPhysicalSitePhotos(sub.category) && (
+                                <button
+                                  type="button"
+                                  onClick={(e) => {
+                                    e.stopPropagation();
+                                    onViewPhasePhotos({ category: sub.category, phase: sub.phase });
+                                  }}
+                                  style={{
+                                    background: 'var(--st-panel)',
+                                    border: '1px solid var(--st-gold-border)',
+                                    color: 'var(--st-gold)',
+                                    borderRadius: '999px',
+                                    padding: '4px 10px',
+                                    fontSize: '0.76rem',
+                                    fontWeight: 600,
+                                    cursor: 'pointer',
+                                    display: 'inline-flex',
+                                    alignItems: 'center',
+                                    gap: '4px'
+                                  }}
+                                >
+                                  <Camera size={12} />
+                                  <span>Photos</span>
+                                </button>
+                              )}
+                            </div>
+
+                            {allPhasePayments.length === 0 ? (
+                              <div style={{ fontSize: 'var(--text-sm)', color: 'var(--st-muted)', fontStyle: 'italic', padding: '4px 0' }}>
+                                No receipts or checks recorded in this phase yet.
+                              </div>
+                            ) : (
+                              <div style={{ display: 'flex', flexDirection: 'column', maxHeight: '260px', overflowY: 'auto', width: '100%' }}>
+                                {allPhasePayments.map((p, idx) => (
+                                  <TransactionRowItem
+                                    key={`tx_${p.rowNumber || idx}_${p.vendor}`}
+                                    payment={p}
+                                    onOpenReceiptPdf={onOpenReceiptPdf}
+                                    isLast={idx === allPhasePayments.length - 1}
+                                  />
+                                ))}
+                              </div>
+                            )}
+                          </div>
+                        )}
+                      </div>
+                    );
+                  })}
                 </div>
               )}
             </div>

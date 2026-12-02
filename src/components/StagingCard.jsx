@@ -37,24 +37,24 @@ export default function StagingCard({
   const skuCount = scannedItems.filter(item => item && item.sku).length;
 
   return (
-    <div className="staging-box" style={{ padding: '12px', display: 'flex', flexDirection: 'column', gap: '10px' }}>
-      {/* Row 0: Header */}
-      <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', borderBottom: '1px solid var(--color-zinc-800)', paddingBottom: '8px', gap: '8px' }}>
-        <div style={{ display: 'flex', alignItems: 'center', gap: '8px', minWidth: 0, flexWrap: 'wrap' }}>
-          <span className="staging-title-tag" style={{ margin: 0, padding: '3px 8px', fontSize: '0.7rem', display: 'inline-flex', alignItems: 'center', gap: '4px', flexShrink: 0 }}>
-            <FileText size={10} /> {metadata.type || 'Document'}{isCheck && metadata.checkNumber ? ` #${metadata.checkNumber}` : ''}
+    <div className="staging-box" style={{ padding: '16px 18px', display: 'flex', flexDirection: 'column', gap: '12px' }}>
+      {/* Row 0: Clean Typographic Header (no decorative pill clutter) */}
+      <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', borderBottom: '1px solid var(--st-line)', paddingBottom: '10px', gap: '8px' }}>
+        <div className="tabular-nums" style={{ display: 'flex', alignItems: 'center', gap: '8px', minWidth: 0, flexWrap: 'wrap', fontSize: 'var(--text-sm)' }}>
+          <span className="staging-title-tag" style={{ margin: 0, display: 'inline-flex', alignItems: 'center', gap: '5px', flexShrink: 0, textTransform: 'capitalize' }}>
+            <FileText size={13} /> {metadata.type || 'Document'}{isCheck && metadata.checkNumber ? ` #${metadata.checkNumber}` : ''}
           </span>
           {metadata.splits && metadata.splits.length > 0 && (
-            <span style={{ fontSize: '0.65rem', padding: '2px 6px', borderRadius: '4px', fontWeight: 'bold', backgroundColor: 'rgba(241, 215, 167, 0.15)', color: '#F1D7A7', border: '1px solid rgba(241, 215, 167, 0.3)', flexShrink: 0 }}>
-              Split ({metadata.splits.length})
+            <span style={{ color: 'var(--st-muted)', fontWeight: 600 }}>
+              · Split ({metadata.splits.length})
             </span>
           )}
           {itemCount > 0 && (
             <span
-              style={{ fontSize: '0.65rem', padding: '2px 6px', borderRadius: '4px', fontWeight: 'bold', backgroundColor: 'rgba(161, 161, 170, 0.12)', color: 'var(--color-zinc-300)', border: '1px solid rgba(161, 161, 170, 0.3)', flexShrink: 0 }}
+              style={{ color: 'var(--st-muted)', fontWeight: 500 }}
               title="Line items read from the receipt, and how many have a SKU"
             >
-              {itemCount} {itemCount === 1 ? 'item' : 'items'} · {skuCount} {skuCount === 1 ? 'SKU' : 'SKUs'}
+              · {itemCount} {itemCount === 1 ? 'item' : 'items'} ({skuCount} {skuCount === 1 ? 'SKU' : 'SKUs'})
             </span>
           )}
         </div>
@@ -63,36 +63,25 @@ export default function StagingCard({
           <button 
             type="button"
             onClick={onDeleteClick}
-            style={{ background: 'none', border: 'none', color: 'var(--color-rose-500)', cursor: 'pointer', padding: '4px', display: 'flex', alignItems: 'center' }}
+            style={{ background: 'none', border: 'none', color: 'var(--st-red)', cursor: 'pointer', padding: '4px', display: 'flex', alignItems: 'center' }}
             disabled={uploading}
+            aria-label="Delete draft"
           >
-            <Trash2 size={14} />
+            <Trash2 size={15} />
           </button>
         </div>
       </div>
 
-      {/* Category & Phase Badges */}
+      {/* Category & Phase Hierarchy */}
       {(!metadata.splits || metadata.splits.length === 0) && (
-        <div style={{ display: 'flex', gap: '6px', flexWrap: 'wrap', marginTop: '-2px', marginBottom: '2px', alignItems: 'center' }}>
-          <span style={{ 
-            fontSize: '0.65rem', 
-            padding: '3px 8px', 
-            borderRadius: '4px', 
-            fontWeight: 700, 
-            backgroundColor: 'rgba(113, 113, 122, 0.15)', 
-            color: 'var(--color-zinc-300)', 
-            border: '1px solid var(--color-zinc-800)' 
-          }}>
+        <div style={{ display: 'flex', gap: '6px', flexWrap: 'wrap', alignItems: 'center', fontSize: 'var(--text-sm)' }}>
+          <span style={{ fontWeight: 600, color: 'var(--st-text-secondary)' }}>
             {metadata.tradeCategory ? metadata.tradeCategory.replace(/_/g, ' ') : 'None'}
           </span>
+          <span style={{ color: 'var(--st-muted)' }}>→</span>
           <span style={{ 
-            fontSize: '0.65rem', 
-            padding: '3px 8px', 
-            borderRadius: '4px', 
             fontWeight: 700, 
-            backgroundColor: hasValidPhase ? 'rgba(241, 215, 167, 0.1)' : 'rgba(244, 63, 94, 0.15)',
-            color: hasValidPhase ? '#F1D7A7' : '#fb7185',
-            border: hasValidPhase ? '1px solid rgba(241, 215, 167, 0.25)' : '1px solid rgba(244, 63, 94, 0.35)'
+            color: hasValidPhase ? 'var(--st-gold)' : 'var(--st-red)'
           }}>
             {hasValidPhase ? (metadata.tradePhase || 'None') : 'Choose a phase'}
           </span>
@@ -105,13 +94,10 @@ export default function StagingCard({
           display: 'flex', 
           flexDirection: 'column', 
           gap: '8px', 
-          backgroundColor: 'var(--color-zinc-950)', 
-          border: '1px solid var(--color-zinc-800)', 
-          borderRadius: '8px', 
-          padding: '8px 10px',
-          fontSize: '0.74rem'
+          padding: '2px 0',
+          fontSize: 'var(--text-sm)'
         }}>
-          <div style={{ display: 'grid', gridTemplateColumns: 'minmax(48px, 0.75fr) 36px minmax(0, 2.2fr) auto', gap: '8px', fontWeight: 'bold', borderBottom: '1px solid var(--color-zinc-800)', paddingBottom: '4px', color: 'var(--color-zinc-400)', fontSize: '0.68rem' }}>
+          <div style={{ display: 'grid', gridTemplateColumns: 'minmax(48px, 0.75fr) 40px minmax(0, 2.2fr) auto', gap: '8px', fontWeight: 600, borderBottom: '1px solid var(--st-line)', paddingBottom: '6px', color: 'var(--st-muted)', fontSize: '0.78rem' }}>
             <span>Lot/Addr</span>
             <span>Type</span>
             <span>Description</span>
@@ -130,21 +116,21 @@ export default function StagingCard({
                 style={{
                   display: 'flex',
                   flexDirection: 'column',
-                  gap: '5px',
-                  paddingBottom: idx < metadata.splits.length - 1 ? '8px' : 0,
-                  borderBottom: idx < metadata.splits.length - 1 ? '1px solid rgba(255, 255, 255, 0.06)' : 'none'
+                  gap: '3px',
+                  paddingBottom: idx < metadata.splits.length - 1 ? '9px' : 0,
+                  borderBottom: idx < metadata.splits.length - 1 ? '1px solid var(--st-line-subtle)' : 'none'
                 }}
               >
-                <div style={{ display: 'grid', gridTemplateColumns: 'minmax(48px, 0.75fr) 36px minmax(0, 2.2fr) auto', gap: '8px', color: 'var(--color-zinc-200)', alignItems: 'center' }}>
-                  <span style={{ overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap', color: 'var(--color-zinc-300)' }}>
+                <div className="tabular-nums" style={{ display: 'grid', gridTemplateColumns: 'minmax(48px, 0.75fr) 40px minmax(0, 2.2fr) auto', gap: '8px', color: 'var(--st-text)', alignItems: 'center' }}>
+                  <span style={{ overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap', color: 'var(--st-text-secondary)' }}>
                     {s.lotNumber || metadata.lotNumber || 'N/A'}
                   </span>
                   <span style={{ 
-                    fontSize: '0.66rem', 
+                    fontSize: '0.76rem', 
                     fontWeight: 700,
-                    color: s.costCategory === 'labor' ? 'var(--color-sky-400)' : 'var(--color-amber-400)' 
+                    color: s.costCategory === 'labor' ? 'var(--st-blue)' : 'var(--st-gold)' 
                   }}>
-                    {s.costCategory === 'labor' ? 'LAB' : 'MAT'}
+                    {s.costCategory === 'labor' ? 'Lab' : 'Mat'}
                   </span>
                   <span
                     style={{ overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap', fontWeight: 500 }}
@@ -157,26 +143,14 @@ export default function StagingCard({
                   </span>
                 </div>
 
-                <div style={{ display: 'flex', gap: '5px', flexWrap: 'wrap', alignItems: 'center' }}>
-                  <span style={{
-                    fontSize: '0.64rem',
-                    padding: '2px 7px',
-                    borderRadius: '4px',
-                    fontWeight: 700,
-                    backgroundColor: 'rgba(113, 113, 122, 0.15)',
-                    color: 'var(--color-zinc-300)',
-                    border: '1px solid var(--color-zinc-800)'
-                  }}>
+                <div style={{ display: 'flex', gap: '6px', flexWrap: 'wrap', alignItems: 'center', fontSize: '0.76rem' }}>
+                  <span style={{ fontWeight: 600, color: 'var(--st-muted)' }}>
                     {splitCatLabel}
                   </span>
+                  <span style={{ color: 'var(--st-muted)' }}>·</span>
                   <span style={{
-                    fontSize: '0.64rem',
-                    padding: '2px 7px',
-                    borderRadius: '4px',
                     fontWeight: 700,
-                    backgroundColor: splitPhaseValid ? 'rgba(241, 215, 167, 0.1)' : 'rgba(244, 63, 94, 0.15)',
-                    color: splitPhaseValid ? '#F1D7A7' : '#fb7185',
-                    border: splitPhaseValid ? '1px solid rgba(241, 215, 167, 0.25)' : '1px solid rgba(244, 63, 94, 0.35)'
+                    color: splitPhaseValid ? 'var(--st-gold)' : 'var(--st-red)'
                   }}>
                     {splitPhaseValid ? splitPhase : (splitPhase || 'Choose a phase')}
                   </span>
@@ -408,68 +382,68 @@ export default function StagingCard({
 
       {!hasValidPhase && (
         <div style={{
-          fontSize: '0.72rem',
-          color: '#fbbf24',
-          backgroundColor: 'rgba(245, 158, 11, 0.12)',
-          border: '1px solid rgba(245, 158, 11, 0.3)',
-          borderRadius: '6px',
-          padding: '6px 10px',
+          fontSize: '0.73rem',
+          color: 'var(--st-orange)',
+          backgroundColor: 'var(--st-orangebg)',
+          border: '1px solid var(--st-orange-border)',
+          borderRadius: '8px',
+          padding: '7px 10px',
           display: 'flex',
           alignItems: 'center',
           gap: '6px'
         }}>
-          <AlertCircle size={13} style={{ flexShrink: 0, color: '#fbbf24' }} />
+          <AlertCircle size={13} style={{ flexShrink: 0, color: 'var(--st-orange)' }} />
           <span>Needs a phase before it can sync. Tap Edit to choose one.</span>
         </div>
       )}
 
       {photoMissing && (
         <div style={{
-          fontSize: '0.72rem',
-          color: '#fbbf24',
-          backgroundColor: 'rgba(245, 158, 11, 0.12)',
-          border: '1px solid rgba(245, 158, 11, 0.3)',
-          borderRadius: '6px',
-          padding: '6px 10px',
+          fontSize: '0.73rem',
+          color: 'var(--st-orange)',
+          backgroundColor: 'var(--st-orangebg)',
+          border: '1px solid var(--st-orange-border)',
+          borderRadius: '8px',
+          padding: '7px 10px',
           display: 'flex',
           alignItems: 'center',
           gap: '6px'
         }}>
-          <AlertCircle size={13} style={{ flexShrink: 0, color: '#fbbf24' }} />
+          <AlertCircle size={13} style={{ flexShrink: 0, color: 'var(--st-orange)' }} />
           <span>This draft's receipt photo is no longer on this phone. Tap Edit to add it again, or sync without it.</span>
         </div>
       )}
 
       {hasValidPhase && !splitsAddUp && (
         <div style={{
-          fontSize: '0.72rem',
-          color: '#fbbf24',
-          backgroundColor: 'rgba(245, 158, 11, 0.12)',
-          border: '1px solid rgba(245, 158, 11, 0.3)',
-          borderRadius: '6px',
-          padding: '6px 10px',
+          fontSize: '0.73rem',
+          color: 'var(--st-orange)',
+          backgroundColor: 'var(--st-orangebg)',
+          border: '1px solid var(--st-orange-border)',
+          borderRadius: '8px',
+          padding: '7px 10px',
           display: 'flex',
           alignItems: 'center',
           gap: '6px'
         }}>
-          <AlertCircle size={13} style={{ flexShrink: 0, color: '#fbbf24' }} />
+          <AlertCircle size={13} style={{ flexShrink: 0, color: 'var(--st-orange)' }} />
           <span>Splits add up to {formatMoney(splitsTotal)}, the receipt is {formatMoney(receiptTotal)}. Tap Edit to fix the amounts.</span>
         </div>
       )}
 
       {hasValidPhase && stagedItem.sheetSyncError && (
         <div style={{
-          fontSize: '0.72rem',
-          color: '#fbbf24',
-          backgroundColor: 'rgba(245, 158, 11, 0.12)',
-          border: '1px solid rgba(245, 158, 11, 0.3)',
-          borderRadius: '6px',
-          padding: '6px 10px',
+          fontSize: '0.73rem',
+          color: 'var(--st-orange)',
+          backgroundColor: 'var(--st-orangebg)',
+          border: '1px solid var(--st-orange-border)',
+          borderRadius: '8px',
+          padding: '7px 10px',
           display: 'flex',
           alignItems: 'center',
           gap: '6px'
         }}>
-          <AlertCircle size={13} style={{ flexShrink: 0, color: '#fbbf24' }} />
+          <AlertCircle size={13} style={{ flexShrink: 0, color: 'var(--st-orange)' }} />
           <span>PDF safely saved in Drive. Spreadsheet sync pending — tap Retry to finish logging.</span>
         </div>
       )}

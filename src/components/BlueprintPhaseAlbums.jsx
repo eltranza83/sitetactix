@@ -45,29 +45,29 @@ export default function BlueprintPhaseAlbums({
 }) {
   return (
     <div style={{ display: 'flex', flexDirection: 'column', gap: '12px', height: '100%' }}>
-      <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', backgroundColor: 'var(--color-zinc-950)', border: '1px solid var(--color-zinc-800)', padding: '10px 14px', borderRadius: '10px' }}>
+      <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', backgroundColor: 'var(--st-panel)', border: '1px solid var(--st-line)', boxShadow: 'var(--shadow-sm)', padding: '12px 15px', borderRadius: 'var(--border-radius-md)' }}>
         <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
-          <div style={{ width: '32px', height: '32px', borderRadius: '8px', backgroundColor: 'rgba(241, 215, 167, 0.12)', border: '1px solid rgba(241, 215, 167, 0.25)', display: 'flex', alignItems: 'center', justifyContent: 'center', color: '#F1D7A7', flexShrink: 0 }}>
+          <div style={{ width: '34px', height: '34px', borderRadius: '10px', backgroundColor: 'var(--st-gold-bg)', border: '1px solid var(--st-gold-border)', display: 'flex', alignItems: 'center', justifyContent: 'center', color: 'var(--st-gold)', flexShrink: 0 }}>
             <Camera size={16} />
           </div>
           <div style={{ display: 'flex', flexDirection: 'column', gap: '1px' }}>
-            <span style={{ fontSize: '0.88rem', fontWeight: 700, color: '#fff' }}>Phase Photo Albums</span>
-            <span style={{ fontSize: '0.70rem', color: 'var(--color-zinc-400)' }}>Progress photos by trade phase</span>
+            <span style={{ fontSize: '0.9rem', fontWeight: 700, color: 'var(--st-text)' }}>Phase Photo Albums</span>
+            <span style={{ fontSize: '0.70rem', color: 'var(--st-muted)' }}>Progress photos by trade phase</span>
           </div>
         </div>
       </div>
 
       {activeAlbumPhase ? (
-        <div style={{ display: 'flex', flexDirection: 'column', gap: '14px', backgroundColor: 'var(--color-zinc-900)', border: '1px solid var(--color-zinc-800)', borderRadius: '12px', padding: '16px', flex: 1, overflowY: 'auto' }}>
-          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', borderBottom: '1px solid var(--color-zinc-800)', paddingBottom: '10px' }}>
+        <div style={{ display: 'flex', flexDirection: 'column', gap: '14px', backgroundColor: 'var(--st-panel)', border: '1px solid var(--st-line)', boxShadow: 'var(--shadow-sm)', borderRadius: 'var(--border-radius)', padding: '16px', flex: 1, overflowY: 'auto' }}>
+          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', borderBottom: '1px solid var(--st-line)', paddingBottom: '10px' }}>
             <button
               onClick={() => onSelectAlbumPhase(null)}
-              style={{ display: 'flex', alignItems: 'center', gap: '6px', background: 'transparent', border: 'none', color: 'var(--color-zinc-400)', cursor: 'pointer', fontSize: '0.78rem', padding: 0 }}
+              style={{ display: 'flex', alignItems: 'center', gap: '6px', background: 'transparent', border: 'none', color: 'var(--st-muted)', cursor: 'pointer', fontSize: '0.78rem', fontWeight: 600, padding: 0 }}
             >
               <ArrowLeft size={16} /> Back to Albums
             </button>
             <div style={{ textAlign: 'right' }}>
-              <h4 style={{ fontSize: '0.85rem', fontWeight: 700, color: '#fff' }}>{activeAlbumPhase.phase}</h4>
+              <h4 style={{ fontSize: '0.88rem', fontWeight: 700, color: 'var(--st-text)', margin: 0 }}>{activeAlbumPhase.phase}</h4>
               <span style={{ fontSize: '0.62rem', color: 'var(--color-zinc-500)', textTransform: 'uppercase' }}>
                 {activeAlbumPhase.category.replace(/_/g, ' ')}
               </span>

@@ -85,7 +85,7 @@ export default function DashboardTodayCheck({
         ? <CheckCircle2 size={18} style={{ color, flexShrink: 0, marginTop: '1px' }} />
         : <AlertTriangle size={18} style={{ color, flexShrink: 0, marginTop: '1px' }} />}
       <div style={{ display: 'flex', flexDirection: 'column', gap: '4px', minWidth: 0 }}>
-        <span style={{ fontSize: '0.82rem', fontWeight: 700, color: good ? 'var(--st-text)' : '#fca5a5' }}>
+        <span style={{ fontSize: '0.82rem', fontWeight: 700, color: good ? 'var(--st-text)' : 'var(--st-red)' }}>
           Today: {result.count === 0 ? 'nothing synced yet' : `${result.count} ${result.count === 1 ? 'entry' : 'entries'} · ${money(result.total)}`}
           {result.count > 0 && good ? ' · all recorded' : ''}
           {!good ? ` · ${result.problemCount} to check` : ''}

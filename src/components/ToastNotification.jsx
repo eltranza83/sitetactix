@@ -27,32 +27,30 @@ export default function ToastNotification({ message, type = 'success', onClose, 
   return (
     <div style={{
       position: 'fixed',
-      top: '84px',
+      top: '76px',
       left: '50%',
       transform: 'translateX(-50%)',
       zIndex: 9999,
       display: 'flex',
       alignItems: 'center',
       gap: '10px',
-      padding: '10px 18px',
-      borderRadius: '20px',
-      backgroundColor: isSuccess ? '#141416' : '#1c0a0c',
-      border: isSuccess ? '1.5px solid #F1D7A7' : '1.5px solid #ef4444',
-      backdropFilter: 'blur(20px)',
-      WebkitBackdropFilter: 'blur(20px)',
-      boxShadow: isSuccess
-        ? '0 12px 36px rgba(0, 0, 0, 0.85), 0 0 24px rgba(229, 193, 88, 0.45)'
-        : '0 12px 36px rgba(0, 0, 0, 0.85), 0 0 24px rgba(239, 68, 68, 0.45)',
-      color: isSuccess ? '#ffffff' : '#fca5a5',
+      padding: '10px 16px',
+      borderRadius: '999px',
+      backgroundColor: 'var(--st-panel-elevated)',
+      border: isSuccess ? '1.5px solid var(--st-gold-border)' : '1.5px solid var(--st-red-border)',
+      backdropFilter: 'blur(24px)',
+      WebkitBackdropFilter: 'blur(24px)',
+      boxShadow: 'var(--shadow-lg)',
+      color: isSuccess ? 'var(--st-text)' : 'var(--st-red)',
       fontSize: '0.84rem',
-      fontWeight: 800,
+      fontWeight: 700,
       maxWidth: '90vw',
       width: 'max-content',
       animation: 'toastSlideDown 0.3s cubic-bezier(0.16, 1, 0.3, 1) forwards'
     }}>
       {isSuccess ? (
         <div style={{
-          backgroundColor: 'rgba(229, 193, 88, 0.18)',
+          backgroundColor: 'var(--st-gold-bg)',
           borderRadius: '50%',
           padding: '4px',
           display: 'flex',
@@ -60,11 +58,11 @@ export default function ToastNotification({ message, type = 'success', onClose, 
           justifyContent: 'center',
           flexShrink: 0
         }}>
-          <CheckCircle2 size={18} style={{ color: '#F1D7A7' }} />
+          <CheckCircle2 size={16} style={{ color: 'var(--st-gold)' }} />
         </div>
       ) : (
         <div style={{
-          backgroundColor: 'rgba(239, 68, 68, 0.18)',
+          backgroundColor: 'var(--st-redbg)',
           borderRadius: '50%',
           padding: '4px',
           display: 'flex',
@@ -72,7 +70,7 @@ export default function ToastNotification({ message, type = 'success', onClose, 
           justifyContent: 'center',
           flexShrink: 0
         }}>
-          <AlertCircle size={18} style={{ color: '#f87171' }} />
+          <AlertCircle size={16} style={{ color: 'var(--st-red)' }} />
         </div>
       )}
       <span style={{ whiteSpace: 'normal', lineHeight: 1.35, wordBreak: 'break-word', letterSpacing: '0.01em' }}>
@@ -82,19 +80,19 @@ export default function ToastNotification({ message, type = 'success', onClose, 
         type="button"
         onClick={onClose}
         style={{
-          background: 'rgba(255, 255, 255, 0.08)',
+          background: 'var(--st-soft)',
           border: 'none',
-          color: 'var(--color-zinc-400)',
+          color: 'var(--st-muted)',
           cursor: 'pointer',
-          padding: '3px',
+          padding: '4px',
           borderRadius: '50%',
           display: 'flex',
           alignItems: 'center',
           justifyContent: 'center',
-          marginLeft: '6px'
+          marginLeft: '4px'
         }}
       >
-        <X size={14} />
+        <X size={13} />
       </button>
     </div>
   );

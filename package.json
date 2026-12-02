@@ -1,8 +1,8 @@
 {
   "name": "sitetactix-app",
   "private": true,
-  "version": "1.16.4",
-  "releaseName": "Upload original source PDF directly for split PDF receipts",
+  "version": "1.17.0",
+  "releaseName": "Travertine & Ink architectural redesign with 1-tap Obsidian Dark Mode",
   "type": "module",
   "scripts": {
     "dev": "vite",

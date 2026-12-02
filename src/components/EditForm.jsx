@@ -437,12 +437,12 @@ export default function EditForm({ stagedItem, onSave, onCancel, history = [], s
         {/* Manual Expense / No Receipt Banner */}
         {(formData.receiptStatus === 'no_receipt' || formData.provenance === 'manual_user_entry' || formData.documentType === 'manual_expense') && (
           <div style={{
-            backgroundColor: 'rgba(241, 215, 167, 0.08)',
-            border: '1px solid rgba(241, 215, 167, 0.35)',
-            borderLeft: '4px solid #F1D7A7',
-            borderRadius: '8px',
+            backgroundColor: 'var(--st-gold-bg)',
+            border: '1px solid var(--st-gold-border)',
+            borderLeft: '4px solid var(--st-gold)',
+            borderRadius: '10px',
             padding: '10px 12px',
-            color: 'var(--color-zinc-100)',
+            color: 'var(--st-text)',
             fontSize: '0.8rem',
             lineHeight: '1.4',
             display: 'flex',
@@ -450,9 +450,9 @@ export default function EditForm({ stagedItem, onSave, onCancel, history = [], s
             gap: '8px',
             marginBottom: '4px'
           }}>
-            <span style={{ fontSize: '1rem', color: '#F1D7A7' }}>📝</span>
+            <span style={{ fontSize: '1rem', color: 'var(--st-gold)' }}>📝</span>
             <div>
-              <strong style={{ color: '#F1D7A7' }}>Self-Attested Manual Expense:</strong> No vendor receipt attached (Standard Voucher PDF will be generated on sync).
+              <strong style={{ color: 'var(--st-gold)' }}>Self-Attested Manual Expense:</strong> No vendor receipt attached (Standard Voucher PDF will be generated on sync).
             </div>
           </div>
         )}
@@ -868,13 +868,13 @@ export default function EditForm({ stagedItem, onSave, onCancel, history = [], s
                 padding: '6px 12px',
                 fontSize: '0.72rem',
                 fontWeight: 700,
-                borderRadius: '6px',
+                borderRadius: '8px',
                 cursor: 'pointer',
-                transition: 'all 0.2s ease-in-out',
-                backgroundColor: isSplit ? '#F1D7A7' : 'rgba(241, 215, 167, 0.08)',
-                color: isSplit ? '#000000' : '#F1D7A7',
-                border: isSplit ? '1px solid #F1D7A7' : '1px solid rgba(241, 215, 167, 0.4)',
-                boxShadow: isSplit ? '0 2px 8px rgba(241, 215, 167, 0.25)' : 'none',
+                transition: 'background-color 180ms var(--ease-out), color 180ms var(--ease-out), border-color 180ms var(--ease-out)',
+                backgroundColor: isSplit ? 'var(--st-gold)' : 'var(--st-gold-bg)',
+                color: isSplit ? 'var(--st-ink)' : 'var(--st-gold)',
+                border: isSplit ? '1px solid var(--st-gold)' : '1px solid var(--st-gold-border)',
+                boxShadow: isSplit ? 'var(--shadow-sm)' : 'none',
               }}
             >
               {isSplit ? 'Split Active' : 'Enable Split'}
@@ -882,17 +882,17 @@ export default function EditForm({ stagedItem, onSave, onCancel, history = [], s
           </div>
 
           {isSplit && (
-            <div style={{ display: 'flex', flexDirection: 'column', gap: '10px', marginTop: '10px', borderTop: '1px solid var(--color-zinc-800)', paddingTop: '10px' }}>
+            <div style={{ display: 'flex', flexDirection: 'column', gap: '10px', marginTop: '10px', borderTop: '1px solid var(--st-line)', paddingTop: '10px' }}>
               <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '2px' }}>
                 <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-                  <span style={{ fontSize: '0.78rem', fontWeight: 700, color: '#F1D7A7' }}>Splits List</span>
+                  <span style={{ fontSize: '0.78rem', fontWeight: 700, color: 'var(--st-gold)' }}>Splits List</span>
                   {isSplitBalanced ? (
                     <span style={{
                       fontSize: '0.65rem',
                       fontWeight: 700,
-                      color: '#34d399',
-                      backgroundColor: 'rgba(52, 211, 153, 0.12)',
-                      border: '1px solid rgba(52, 211, 153, 0.3)',
+                      color: 'var(--st-green)',
+                      backgroundColor: 'var(--st-greenbg)',
+                      border: '1px solid var(--st-green-border)',
                       borderRadius: '12px',
                       padding: '2px 8px'
                     }}>
@@ -902,9 +902,9 @@ export default function EditForm({ stagedItem, onSave, onCancel, history = [], s
                     <span style={{
                       fontSize: '0.65rem',
                       fontWeight: 700,
-                      color: '#fbbf24',
-                      backgroundColor: 'rgba(245, 158, 11, 0.15)',
-                      border: '1px solid rgba(245, 158, 11, 0.35)',
+                      color: 'var(--st-orange)',
+                      backgroundColor: 'var(--st-orangebg)',
+                      border: '1px solid var(--st-orange-border)',
                       borderRadius: '12px',
                       padding: '2px 8px'
                     }}>
@@ -917,7 +917,7 @@ export default function EditForm({ stagedItem, onSave, onCancel, history = [], s
                     type="button"
                     onClick={handleAddSplit}
                     className="btn btn-secondary"
-                    style={{ width: 'auto', padding: '3px 8px', fontSize: '0.68rem', borderColor: '#F1D7A7', color: '#F1D7A7' }}
+                    style={{ width: 'auto', padding: '4px 10px', fontSize: '0.68rem', borderColor: 'var(--st-gold-border)', color: 'var(--st-gold)' }}
                   >
                     + Add Split Row
                   </button>
@@ -1144,9 +1144,9 @@ export default function EditForm({ stagedItem, onSave, onCancel, history = [], s
                                   const sIdx = splits.findIndex(s => s.id === allocatedSplitId);
                                   return sIdx !== -1 ? ALLOCATION_COLORS[sIdx % ALLOCATION_COLORS.length].border : 'var(--color-zinc-800)';
                                 })(),
-                                backgroundColor: 'var(--color-zinc-900)',
-                                color: '#fff',
-                                borderRadius: '4px',
+                                backgroundColor: 'var(--st-panel)',
+                                color: 'var(--st-text)',
+                                borderRadius: '6px',
                                 cursor: 'pointer',
                                 fontWeight: 700,
                                 outline: 'none',
@@ -1159,7 +1159,7 @@ export default function EditForm({ stagedItem, onSave, onCancel, history = [], s
                                   ? `#${sIdx + 1}: ${s.tradePhase || 'Trade?'}` 
                                   : `${s.lotNumber || 'Lot ?'} (${s.tradePhase || 'Trade?'})`;
                                 return (
-                                  <option key={s.id} value={s.id} style={{ backgroundColor: 'var(--color-zinc-900)', color: '#fff' }}>
+                                  <option key={s.id} value={s.id} style={{ backgroundColor: 'var(--st-panel-solid)', color: 'var(--st-text)' }}>
                                     {label}
                                   </option>
                                 );
@@ -1189,20 +1189,20 @@ export default function EditForm({ stagedItem, onSave, onCancel, history = [], s
         {openPunchWarnings.length > 0 && (
           <div style={{
             fontSize: '0.75rem',
-            color: '#fecaca',
-            backgroundColor: 'rgba(239, 68, 68, 0.1)',
-            border: '1px solid rgba(248, 113, 113, 0.38)',
-            borderLeft: '3px solid #f87171',
-            borderRadius: '8px',
-            padding: '9px 12px',
+            color: 'var(--st-text)',
+            backgroundColor: 'var(--st-redbg)',
+            border: '1px solid var(--st-red-border)',
+            borderLeft: '3px solid var(--st-red)',
+            borderRadius: '10px',
+            padding: '10px 12px',
             display: 'flex',
             alignItems: 'flex-start',
             gap: '8px',
             lineHeight: 1.4
           }}>
-            <AlertTriangle size={15} style={{ color: '#f87171', flexShrink: 0, marginTop: '1px' }} />
+            <AlertTriangle size={15} style={{ color: 'var(--st-red)', flexShrink: 0, marginTop: '1px' }} />
             <div>
-              <strong style={{ color: '#fca5a5' }}>
+              <strong style={{ color: 'var(--st-red)' }}>
                 Heads up — {openPunchWarnings.length} open punch {openPunchWarnings.length === 1 ? 'item' : 'items'}
               </strong>{' '}
               for {formData.vendor || formData.tradePhase}
@@ -1217,10 +1217,10 @@ export default function EditForm({ stagedItem, onSave, onCancel, history = [], s
         {!isPhaseValid && (
           <div style={{
             fontSize: '0.75rem',
-            color: '#fbbf24',
-            backgroundColor: 'rgba(245, 158, 11, 0.12)',
-            border: '1px solid rgba(245, 158, 11, 0.3)',
-            borderRadius: '6px',
+            color: 'var(--st-orange)',
+            backgroundColor: 'var(--st-orangebg)',
+            border: '1px solid var(--st-orange-border)',
+            borderRadius: '8px',
             padding: '8px 12px',
             display: 'flex',
             alignItems: 'center',
@@ -1233,10 +1233,10 @@ export default function EditForm({ stagedItem, onSave, onCancel, history = [], s
         {isSplit && !isSplitBalanced && (
           <div style={{
             fontSize: '0.75rem',
-            color: '#fbbf24',
-            backgroundColor: 'rgba(245, 158, 11, 0.12)',
-            border: '1px solid rgba(245, 158, 11, 0.3)',
-            borderRadius: '6px',
+            color: 'var(--st-orange)',
+            backgroundColor: 'var(--st-orangebg)',
+            border: '1px solid var(--st-orange-border)',
+            borderRadius: '8px',
             padding: '8px 12px',
             display: 'flex',
             alignItems: 'center',

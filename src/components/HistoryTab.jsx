@@ -21,21 +21,19 @@ export default function HistoryTab({
   return (
     <div key="history-subtab" className="slide-fade-in" style={{ display: 'flex', flexDirection: 'column', gap: '14px' }}>
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '8px' }}>
-        <h2 style={{ fontSize: '1.2rem', fontWeight: 700, margin: 0 }}>
+        <h2 className="font-editorial" style={{ fontSize: '1.65rem', lineHeight: 1.08, margin: 0, color: 'var(--st-text)' }}>
           Sync Log &amp; History ({hasActiveFilter ? `${filteredHistory.length}/${history.length}` : history.length})
         </h2>
         {history.length > 0 && (
           <button
             type="button"
             onClick={onClearAll}
-            className="btn btn-secondary"
+            className="btn btn-danger"
             style={{
               width: 'auto',
-              padding: '4px 10px',
+              padding: '5px 11px',
               fontSize: '0.74rem',
-              color: '#f87171',
-              borderColor: 'rgba(239, 68, 68, 0.3)',
-              backgroundColor: 'rgba(239, 68, 68, 0.05)',
+              borderRadius: '999px',
               display: 'flex',
               alignItems: 'center',
               gap: '4px',
@@ -93,7 +91,21 @@ export default function HistoryTab({
             )}
           </div>
 
-          <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
+          {/* Connected Segmented Filter (no separate button cluster) */}
+          <div
+            role="tablist"
+            aria-label="Filter synced history by cost type"
+            style={{
+              display: 'inline-grid',
+              gridTemplateColumns: 'repeat(3, minmax(0, 1fr))',
+              backgroundColor: 'var(--st-bg-subtle)',
+              border: '1px solid var(--st-line)',
+              borderRadius: '999px',
+              padding: '3px',
+              width: '100%',
+              maxWidth: '280px'
+            }}
+          >
             {[
               { id: 'all', label: 'All' },
               { id: 'material', label: 'Material' },
@@ -104,26 +116,22 @@ export default function HistoryTab({
                 <button
                   key={tab.id}
                   type="button"
+                  role="tab"
+                  aria-selected={active}
                   onClick={() => setCostFilter(tab.id)}
                   style={{
-                    padding: '4px 11px',
-                    fontSize: '0.72rem',
-                    fontWeight: 700,
-                    borderRadius: '14px',
+                    padding: '6px 12px',
+                    fontSize: 'var(--text-sm)',
+                    fontWeight: active ? 700 : 600,
+                    borderRadius: '999px',
                     cursor: 'pointer',
-                    border: active
-                      ? (tab.id === 'labor'
-                        ? '1px solid rgba(56, 189, 248, 0.45)'
-                        : '1px solid rgba(212, 183, 135, 0.5)')
-                      : '1px solid var(--st-line)',
-                    backgroundColor: active
-                      ? (tab.id === 'labor'
-                        ? 'rgba(56, 189, 248, 0.14)'
-                        : 'rgba(212, 183, 135, 0.14)')
-                      : 'rgba(255, 255, 255, 0.03)',
+                    border: 'none',
+                    backgroundColor: active ? 'var(--st-panel-elevated)' : 'transparent',
+                    boxShadow: active ? 'var(--shadow-sm)' : 'none',
                     color: active
-                      ? (tab.id === 'labor' ? '#7dd3fc' : 'var(--st-gold)')
-                      : 'var(--st-muted)'
+                      ? (tab.id === 'labor' ? 'var(--st-blue)' : (tab.id === 'material' ? 'var(--st-gold)' : 'var(--st-text)'))
+                      : 'var(--st-muted)',
+                    transition: 'background-color 150ms var(--ease-out), color 150ms var(--ease-out)'
                   }}
                 >
                   {tab.label}
@@ -175,7 +183,7 @@ export default function HistoryTab({
                   <span style={{ fontSize: '0.65rem', color: 'var(--color-zinc-500)' }}>Logged {item.dateLogged}</span>
                 </div>
                 {item.check?.status === 'ok' && (
-                  <div style={{ fontSize: '0.68rem', color: '#4ade80', marginTop: '3px', fontWeight: 600 }}>
+                  <div style={{ fontSize: '0.68rem', color: 'var(--st-green)', marginTop: '3px', fontWeight: 700 }}>
                     ✓ Recorded in Sheet{item.check.rowNumber ? ` (row ${item.check.rowNumber})` : ''}
                   </div>
                 )}

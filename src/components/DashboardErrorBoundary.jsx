@@ -37,10 +37,10 @@ export default class DashboardErrorBoundary extends React.Component {
     if (this.state.hasError) {
       return (
         <div className="settings-card" style={{
-          border: '1px solid rgba(239, 68, 68, 0.3)',
-          backgroundColor: 'rgba(239, 68, 68, 0.05)',
+          border: '1px solid var(--st-red-border)',
+          backgroundColor: 'var(--st-redbg)',
           padding: '24px',
-          borderRadius: '12px',
+          borderRadius: 'var(--border-radius)',
           display: 'flex',
           flexDirection: 'column',
           alignItems: 'center',
@@ -48,18 +48,19 @@ export default class DashboardErrorBoundary extends React.Component {
           textAlign: 'center',
           margin: '20px 0'
         }}>
-          <AlertCircle size={36} style={{ color: '#ef4444' }} />
-          <h3 style={{ fontSize: '1.1rem', fontWeight: 700, color: '#fff' }}>Dashboard Rendering Notice</h3>
-          <p style={{ fontSize: '0.85rem', color: 'var(--color-zinc-400)', maxWidth: '420px', lineHeight: '1.4' }}>
+          <AlertCircle size={36} style={{ color: 'var(--st-red)' }} />
+          <h3 style={{ fontSize: '1.1rem', fontWeight: 700, color: 'var(--st-text)' }}>Dashboard Rendering Notice</h3>
+          <p style={{ fontSize: '0.85rem', color: 'var(--st-muted)', maxWidth: '420px', lineHeight: '1.4' }}>
             A temporary display error occurred while rendering dashboard metrics:
           </p>
           <div style={{
             fontSize: '0.75rem',
-            fontFamily: 'monospace',
-            backgroundColor: 'rgba(0, 0, 0, 0.6)',
+            fontFamily: 'var(--font-mono)',
+            backgroundColor: 'var(--st-panel)',
+            border: '1px solid var(--st-line)',
             padding: '8px 12px',
-            borderRadius: '6px',
-            color: '#f87171',
+            borderRadius: '8px',
+            color: 'var(--st-red)',
             wordBreak: 'break-all',
             maxHeight: '80px',
             overflowY: 'auto',

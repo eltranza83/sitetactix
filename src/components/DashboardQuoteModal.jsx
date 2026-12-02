@@ -384,15 +384,15 @@ export default function DashboardQuoteModal({
           maxWidth: '520px',
           maxHeight: '90vh',
           overflowY: 'auto',
-          backgroundColor: 'var(--st-panel)',
-          border: '1px solid var(--st-line)',
+          backgroundColor: 'var(--st-panel-elevated)',
+          border: '1px solid var(--st-line-strong)',
           borderTop: '3px solid var(--st-gold)',
-          borderRadius: '14px',
-          padding: '18px',
+          borderRadius: 'var(--border-radius-lg)',
+          padding: '20px',
           display: 'flex',
           flexDirection: 'column',
           gap: '14px',
-          boxShadow: '0 20px 45px rgba(0, 0, 0, 0.7)'
+          boxShadow: 'var(--shadow-modal)'
         }}
       >
         {/* Header */}
@@ -418,7 +418,7 @@ export default function DashboardQuoteModal({
             onClick={resetAndClose}
             disabled={saving || extracting}
             style={{
-              background: 'rgba(255, 255, 255, 0.05)',
+              background: 'var(--st-soft)',
               border: '1px solid var(--st-line)',
               color: 'var(--st-muted)',
               borderRadius: '8px',
@@ -447,17 +447,17 @@ export default function DashboardQuoteModal({
           }}
           onClick={() => !extracting && !saving && fileInputRef.current?.click()}
           style={{
-            border: dragOver ? '1.5px dashed var(--st-gold)' : '1px dashed var(--color-zinc-700)',
-            backgroundColor: dragOver ? 'rgba(212, 183, 135, 0.08)' : 'rgba(0, 0, 0, 0.3)',
-            borderRadius: '10px',
-            padding: '14px 12px',
+            border: dragOver ? '1.5px dashed var(--st-gold)' : '1px dashed var(--st-line-strong)',
+            backgroundColor: dragOver ? 'var(--st-gold-bg)' : 'var(--st-surface-well)',
+            borderRadius: '12px',
+            padding: '15px 12px',
             textAlign: 'center',
             cursor: extracting || saving ? 'not-allowed' : 'pointer',
             display: 'flex',
             flexDirection: 'column',
             alignItems: 'center',
             gap: '6px',
-            transition: 'all 0.15s ease'
+            transition: 'background-color 150ms var(--ease-out), border-color 150ms var(--ease-out)'
           }}
         >
           <input
@@ -518,10 +518,10 @@ export default function DashboardQuoteModal({
         {modalError && (
           <div style={{
             padding: '10px 12px',
-            borderRadius: '8px',
-            backgroundColor: 'rgba(239, 68, 68, 0.1)',
-            border: '1px solid rgba(239, 68, 68, 0.35)',
-            color: '#fca5a5',
+            borderRadius: '10px',
+            backgroundColor: 'var(--st-redbg)',
+            border: '1px solid var(--st-red-border)',
+            color: 'var(--st-red)',
             fontSize: '0.76rem',
             lineHeight: 1.4
           }}>

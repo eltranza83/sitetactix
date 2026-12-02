@@ -342,7 +342,7 @@ export default function IssueFormModal({
                       fontWeight: isActive ? 600 : 400,
                       cursor: 'pointer',
                       textTransform: 'capitalize',
-                      transition: 'all 0.2s'
+                      transition: 'background-color 180ms var(--ease-out), color 180ms var(--ease-out), border-color 180ms var(--ease-out)'
                     }}
                     onClick={() => setPriority(level)}
                   >

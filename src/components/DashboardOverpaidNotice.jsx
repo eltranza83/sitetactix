@@ -21,7 +21,7 @@ export default function DashboardOverpaidNotice({ overpaidSubs = [] }) {
     >
       <AlertTriangle size={18} style={{ color: '#f87171', flexShrink: 0, marginTop: '1px' }} />
       <div style={{ display: 'flex', flexDirection: 'column', gap: '4px', minWidth: 0 }}>
-        <span style={{ fontSize: '0.82rem', fontWeight: 700, color: '#fca5a5' }}>
+        <span style={{ fontSize: '0.82rem', fontWeight: 700, color: 'var(--st-red)' }}>
           {overpaidSubs.length === 1 ? '1 sub was paid more than their quote' : `${overpaidSubs.length} subs were paid more than their quote`}
         </span>
         {overpaidSubs.map(sub => (

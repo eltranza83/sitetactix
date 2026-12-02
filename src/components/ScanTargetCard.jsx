@@ -21,7 +21,7 @@ export default function ScanTargetCard({ projectName, history, onOpenDashboard }
     return (
       <div style={cardStyle}>
         <span style={labelStyle}>Scanning into</span>
-        <span style={{ fontSize: '0.9rem', fontWeight: 700, color: '#fca5a5' }}>No house selected. Pick one at the top before scanning.</span>
+        <span style={{ fontSize: '0.9rem', fontWeight: 700, color: 'var(--st-red)' }}>No house selected. Pick one at the top before scanning.</span>
       </div>
     );
   }
@@ -38,22 +38,22 @@ export default function ScanTargetCard({ projectName, history, onOpenDashboard }
       </div>
       <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
         <Home size={18} style={{ color: 'var(--st-gold)', flexShrink: 0 }} />
-        <span style={{ fontSize: '1.15rem', fontWeight: 800, color: 'var(--st-text)', overflowWrap: 'anywhere' }}>{projectName}</span>
+        <span className="font-editorial" style={{ fontSize: '1.4rem', lineHeight: 1.1, color: 'var(--st-text)', overflowWrap: 'anywhere' }}>{projectName}</span>
       </div>
-      <span style={lineStyle}>
+      <span className="tabular-nums" style={lineStyle}>
         {todayCount === 0 ? 'Nothing synced today' : `Today: ${todayCount} ${todayCount === 1 ? 'entry' : 'entries'} · ${formatMoney(todayTotal)}`}
       </span>
       {last ? (
-        <span style={{ ...lineStyle, display: 'flex', alignItems: 'center', gap: '6px', flexWrap: 'wrap' }}>
+        <span className="tabular-nums" style={{ ...lineStyle, display: 'flex', alignItems: 'center', gap: '6px', flexWrap: 'wrap' }}>
           <span>Last: {last.vendor} {formatMoney(last.amount)}{last.date ? ` · ${shortDate(last.date)}` : ''}</span>
           {inSheet && (
-            <span style={{ display: 'inline-flex', alignItems: 'center', gap: '3px', color: '#4ade80', fontWeight: 700 }}>
-              <CheckCircle2 size={13} /> in the Sheet
+            <span style={{ display: 'inline-flex', alignItems: 'center', gap: '3px', color: 'var(--st-green)', fontWeight: 700 }}>
+              <CheckCircle2 size={14} /> in the Sheet
             </span>
           )}
           {needsLook && (
-            <span style={{ display: 'inline-flex', alignItems: 'center', gap: '3px', color: '#f87171', fontWeight: 700 }}>
-              <AlertTriangle size={13} /> check History
+            <span style={{ display: 'inline-flex', alignItems: 'center', gap: '3px', color: 'var(--st-red)', fontWeight: 700 }}>
+              <AlertTriangle size={14} /> check History
             </span>
           )}
         </span>
@@ -68,24 +68,23 @@ const cardStyle = {
   display: 'flex',
   flexDirection: 'column',
   gap: '6px',
-  padding: '14px 16px',
-  borderRadius: '12px',
+  padding: '18px 20px',
+  borderRadius: 'var(--border-radius)',
   backgroundColor: 'var(--st-panel)',
   border: '1px solid var(--st-line)',
+  boxShadow: 'var(--shadow-sm)',
   color: 'var(--st-text)',
   font: 'inherit'
 };
 
 const labelStyle = {
-  fontSize: '0.68rem',
-  fontWeight: 800,
-  letterSpacing: '0.08em',
-  textTransform: 'uppercase',
+  fontSize: 'var(--text-sm)',
+  fontWeight: 600,
   color: 'var(--st-muted)'
 };
 
 const lineStyle = {
-  fontSize: '0.8rem',
-  color: 'var(--st-text)',
-  lineHeight: 1.4
+  fontSize: 'var(--text-sm)',
+  color: 'var(--st-text-secondary)',
+  lineHeight: 1.45
 };
