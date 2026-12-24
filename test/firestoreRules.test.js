@@ -327,6 +327,138 @@ describe('Firestore Security Rules Emulator Test Suite', { skip: !hasEmulator ? 
     // Can read project_invites addressed to lowercase 'claimer.mixed@example.com'
     await assertSucceeds(getDoc(doc(mixedClaimerDb, 'project_invites', 'proj-inv-lower')));
   });
+
+  // 14. Legacy invites/CONFIG-GEMINI is completely locked down (even for admin)
+  it('14. Blocks all reads and writes on invites/CONFIG-GEMINI, even for admins', async () => {
+    await testEnv.withSecurityRulesDisabled(async (context) => {
+      const db = context.firestore();
+      await setDoc(doc(db, 'invites', 'CONFIG-GEMINI'), { apiKey: 'legacy-secret' });
+    });
+
+    const adminDb = getContext({ uid: ADMIN_UID, email: ADMIN_EMAIL }).firestore();
+    const userADb = getContext({ uid: USER_A_UID, email: USER_A_EMAIL }).firestore();
+
+    await assertFails(getDoc(doc(adminDb, 'invites', 'CONFIG-GEMINI')));
+    await assertFails(setDoc(doc(adminDb, 'invites', 'CONFIG-GEMINI'), { apiKey: 'overwrite' }));
+    await assertFails(deleteDoc(doc(adminDb, 'invites', 'CONFIG-GEMINI')));
+    await assertFails(getDoc(doc(userADb, 'invites', 'CONFIG-GEMINI')));
+  });
+
+  // 15. Zero-knowledge admin isolation on projects
+  it('15. Prevents admins from reading, updating, or deleting projects they do not own or belong to', async () => {
+    await testEnv.withSecurityRulesDisabled(async (context) => {
+      const db = context.firestore();
+      await setDoc(doc(db, 'projects', 'private-user-a-proj'), {
+        id: 'private-user-a-proj',
+        ownerUid: USER_A_UID,
+        memberUids: [USER_A_UID],
+        name: 'Private Lot 77'
+      });
+    });
+
+    const adminDb = getContext({ uid: ADMIN_UID, email: ADMIN_EMAIL }).firestore();
+
+    await assertFails(getDoc(doc(adminDb, 'projects', 'private-user-a-proj')));
+    await assertFails(updateDoc(doc(adminDb, 'projects', 'private-user-a-proj'), { name: 'Admin Peek' }));
+    await assertFails(deleteDoc(doc(adminDb, 'projects', 'private-user-a-proj')));
+  });
+
+  // 16. Access revocation bypass prevention (cannot self-reinstate user_access from already-used invite)
+  it('16. Blocks a revoked user from re-creating user_access using their previously claimed invite', async () => {
+    const REVOKED_UID = 'revoked-uid';
+    const REVOKED_EMAIL = 'revoked@example.com';
+    const OLD_INVITE = 'INVITE-USED-OLD';
+
+    // Seed historical already-used invite belonging to REVOKED_UID, with no user_access doc (admin revoked them)
+    await testEnv.withSecurityRulesDisabled(async (context) => {
+      const db = context.firestore();
+      await setDoc(doc(db, 'invites', OLD_INVITE), {
+        code: OLD_INVITE,
+        used: true,
+        usedAt: new Date().toISOString(),
+        claimedByUid: REVOKED_UID,
+        claimedByEmail: REVOKED_EMAIL
+      });
+    });
+
+    const revokedDb = getContext({ uid: REVOKED_UID, email: REVOKED_EMAIL }).firestore();
+
+    // Standalone create must fail because the invite is already used (not transitioning false -> true)
+    await assertFails(setDoc(doc(revokedDb, 'user_access', REVOKED_UID), {
+      uid: REVOKED_UID,
+      email: REVOKED_EMAIL,
+      sourceInviteId: OLD_INVITE,
+      createdAt: new Date().toISOString()
+    }));
+
+    // Even attempting a batch re-claim of the already-used invite must fail
+    const batch = writeBatch(revokedDb);
+    batch.update(doc(revokedDb, 'invites', OLD_INVITE), {
+      used: true,
+      usedAt: new Date().toISOString(),
+      claimedByUid: REVOKED_UID,
+      claimedByEmail: REVOKED_EMAIL
+    });
+    batch.set(doc(revokedDb, 'user_access', REVOKED_UID), {
+      uid: REVOKED_UID,
+      email: REVOKED_EMAIL,
+      sourceInviteId: OLD_INVITE,
+      createdAt: new Date().toISOString()
+    });
+    await assertFails(batch.commit());
+  });
+
+  // 17. project_invites update immutability and field whitelist
+  it('17. Locks projectId and invitedByUid on project_invites update and whitelists mutable fields', async () => {
+    await testEnv.withSecurityRulesDisabled(async (context) => {
+      const db = context.firestore();
+      await setDoc(doc(db, 'projects', 'user-a-proj'), {
+        id: 'user-a-proj',
+        ownerUid: USER_A_UID,
+        name: 'Lot A'
+      });
+      await setDoc(doc(db, 'projects', 'user-b-proj'), {
+        id: 'user-b-proj',
+        ownerUid: USER_B_UID,
+        name: 'Lot B'
+      });
+      await setDoc(doc(db, 'project_invites', 'inv-immutable'), {
+        projectId: 'user-a-proj',
+        invitedByUid: USER_A_UID,
+        invitedEmail: 'guest@example.com',
+        status: 'pending'
+      });
+    });
+
+    const userADb = getContext({ uid: USER_A_UID, email: USER_A_EMAIL }).firestore();
+
+    // Attack: rewrite projectId to another tenant's project -> fails
+    await assertFails(updateDoc(doc(userADb, 'project_invites', 'inv-immutable'), {
+      projectId: 'user-b-proj'
+    }));
+
+    // Attack: rewrite invitedByUid -> fails
+    await assertFails(updateDoc(doc(userADb, 'project_invites', 'inv-immutable'), {
+      invitedByUid: USER_B_UID
+    }));
+
+    // Attack: inject arbitrary non-whitelisted field -> fails
+    await assertFails(updateDoc(doc(userADb, 'project_invites', 'inv-immutable'), {
+      isAdmin: true
+    }));
+
+    // Attack: set invitedEmail to non-string -> fails
+    await assertFails(updateDoc(doc(userADb, 'project_invites', 'inv-immutable'), {
+      invitedEmail: 12345
+    }));
+
+    // Legitimate update of whitelisted fields -> succeeds
+    await assertSucceeds(updateDoc(doc(userADb, 'project_invites', 'inv-immutable'), {
+      invitedEmail: 'updated-guest@example.com',
+      status: 'resent',
+      updatedAt: new Date().toISOString()
+    }));
+  });
 });
 
 

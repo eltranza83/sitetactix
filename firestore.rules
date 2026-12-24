@@ -31,6 +31,10 @@ service cloud.firestore {
         && request.resource.data.keys().hasOnly(['uid', 'email', 'sourceInviteId', 'createdAt'])
         && request.resource.data.uid == request.auth.uid
         && request.resource.data.email == request.auth.token.email.lower()
+        && request.resource.data.sourceInviteId is string
+        && request.resource.data.sourceInviteId != 'CONFIG-GEMINI'
+        && get(/databases/$(database)/documents/invites/$(request.resource.data.sourceInviteId)).data.used == false
+        && getAfter(/databases/$(database)/documents/invites/$(request.resource.data.sourceInviteId)).data.used == true
         && getAfter(/databases/$(database)/documents/invites/$(request.resource.data.sourceInviteId)).data.claimedByUid == request.auth.uid;
       allow update, delete: if isAdmin();
     }
@@ -45,21 +49,23 @@ service cloud.firestore {
         && (isAdmin() || resource.data.used == false || resource.data.claimedByUid == request.auth.uid);
       allow list: if isAdmin()
         || (signedIn() && code != 'CONFIG-GEMINI' && resource.data.claimedByUid == request.auth.uid);
-      allow create, delete: if isAdmin();
-      allow update: if isAdmin()
-        || (
-          signedIn()
-          && code != 'CONFIG-GEMINI'
-          && resource.data.used == false
-          && request.resource.data.used == true
-          && request.resource.data.claimedByUid == request.auth.uid
-          && request.resource.data.claimedByEmail == request.auth.token.email.lower()
-          && request.resource.data.diff(resource.data).affectedKeys().hasOnly([
-            'used',
-            'usedAt',
-            'claimedByUid',
-            'claimedByEmail'
-          ])
+      allow create, delete: if isAdmin() && code != 'CONFIG-GEMINI';
+      allow update: if code != 'CONFIG-GEMINI'
+        && (
+          isAdmin()
+          || (
+            signedIn()
+            && resource.data.used == false
+            && request.resource.data.used == true
+            && request.resource.data.claimedByUid == request.auth.uid
+            && request.resource.data.claimedByEmail == request.auth.token.email.lower()
+            && request.resource.data.diff(resource.data).affectedKeys().hasOnly([
+              'used',
+              'usedAt',
+              'claimedByUid',
+              'claimedByEmail'
+            ])
+          )
         );
     }
 
@@ -91,7 +97,18 @@ service cloud.firestore {
       allow create: if hasAccess()
         && request.resource.data.invitedByUid == request.auth.uid
         && request.auth.uid == get(/databases/$(database)/documents/projects/$(request.resource.data.projectId)).data.ownerUid;
-      allow update, delete: if hasAccess() && resource.data.invitedByUid == request.auth.uid;
+      allow update: if hasAccess()
+        && resource.data.invitedByUid == request.auth.uid
+        && request.resource.data.projectId == resource.data.projectId
+        && request.resource.data.invitedByUid == resource.data.invitedByUid
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly([
+          'invitedEmail',
+          'status',
+          'role',
+          'updatedAt'
+        ])
+        && (!('invitedEmail' in request.resource.data) || request.resource.data.invitedEmail is string);
+      allow delete: if hasAccess() && resource.data.invitedByUid == request.auth.uid;
     }
 
   }
