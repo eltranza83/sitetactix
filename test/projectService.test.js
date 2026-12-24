@@ -1,4 +1,4 @@
-import { describe, it, beforeEach } from 'node:test';
+import { describe, it, beforeEach, afterEach } from 'node:test';
 import assert from 'node:assert/strict';
 
 import {
@@ -7,49 +7,94 @@ import {
   resolveUserActiveProject,
   FirestoreProjectAdapter
 } from '../src/services/projectService.js';
+import { APP_STORAGE_KEYS } from '../src/services/appStorage.js';
 
-class MockFirestoreDatabase {
-  constructor() {
-    this.projects = new Map();
-  }
-
-  setDoc(docId, data) {
-    const existing = this.projects.get(docId) || {};
-    this.projects.set(docId, { ...existing, ...data });
-  }
-
-  getDoc(docId) {
-    if (!this.projects.has(docId)) {
-      return { exists: () => false, data: () => null };
+function createMemoryStorage() {
+  const store = new Map();
+  return {
+    getItem(key) {
+      return store.has(key) ? store.get(key) : null;
+    },
+    setItem(key, value) {
+      store.set(key, String(value));
+    },
+    removeItem(key) {
+      store.delete(key);
+    },
+    clear() {
+      store.clear();
     }
-    return { exists: () => true, data: () => this.projects.get(docId) };
-  }
+  };
+}
 
-  getDocs() {
-    const docs = [];
-    this.projects.forEach((data, id) => {
-      docs.push({ id, data: () => data });
-    });
-    return docs;
-  }
+function createFakeFirestore() {
+  const docs = new Map();
+  const setCalls = [];
+  const deleteCalls = [];
 
-  deleteDoc(docId) {
-    this.projects.delete(docId);
-  }
+  const db = { docs, setCalls, deleteCalls };
+  const ops = {
+    collection(_db, name) {
+      return { name };
+    },
+    doc(_db, colName, id) {
+      return { colName, id };
+    },
+    where(field, op, value) {
+      return { field, op, value };
+    },
+    query(colRef, clause) {
+      return { colRef, clause };
+    },
+    async getDocs(q) {
+      const results = [];
+      for (const [id, data] of docs.entries()) {
+        const { field, op, value } = q.clause;
+        const matched = op === 'array-contains'
+          ? Array.isArray(data[field]) && data[field].includes(value)
+          : data[field] === value;
+        if (matched) {
+          results.push({ id, data: () => ({ ...data }) });
+        }
+      }
+      return {
+        forEach(cb) {
+          results.forEach(cb);
+        }
+      };
+    },
+    async setDoc(docRef, data, options) {
+      setCalls.push({ id: docRef.id, data, options });
+      const prev = options?.merge ? (docs.get(docRef.id) || {}) : {};
+      docs.set(docRef.id, { ...prev, ...data });
+    },
+    async deleteDoc(docRef) {
+      deleteCalls.push(docRef.id);
+      docs.delete(docRef.id);
+    }
+  };
+
+  return { db, ops };
 }
 
 describe('Cloud-Native Project Discovery & Sync (projectService.js)', () => {
-  let mockDb;
+  let prevLocalStorage;
+  let fake;
   let adapter;
 
   beforeEach(() => {
-    mockDb = new MockFirestoreDatabase();
-    adapter = new FirestoreProjectAdapter({
-      _mock: true
-    });
-    adapter._getDb = () => ({
-      _isMock: true
-    });
+    prevLocalStorage = globalThis.localStorage;
+    globalThis.localStorage = createMemoryStorage();
+    fake = createFakeFirestore();
+    adapter = new FirestoreProjectAdapter(fake.db, fake.ops);
+  });
+
+  afterEach(() => {
+    if (prevLocalStorage === undefined) {
+      delete globalThis.localStorage;
+    } else {
+      globalThis.localStorage = prevLocalStorage;
+    }
   });
 
   it('1. cleanProjectId and normalizeProjectRecord correctly format project metadata', () => {
@@ -81,78 +126,58 @@ describe('Cloud-Native Project Discovery & Sync (projectService.js)', () => {
       { id: 'lot_3', name: 'Lot 3', updatedAt: '2026-08-26T00:00:00Z' }
     ];
 
-    // Preferred selection exists
-    const resolved = resolveUserActiveProject(projects, 'lot_2');
-    assert.equal(resolved.id, 'lot_2');
-
-    // No preferred selection defaults to most recently updated project (Lot 3)
-    const defaultResolved = resolveUserActiveProject(projects, null);
-    assert.equal(defaultResolved.id, 'lot_3');
-
-    // Non-existent preferred selection defaults to most recently updated (Lot 3)
-    const invalidResolved = resolveUserActiveProject(projects, 'unauthorized_lot_99');
-    assert.equal(invalidResolved.id, 'lot_3');
-
-    // Empty project list returns null
+    assert.equal(resolveUserActiveProject(projects, 'lot_2').id, 'lot_2');
+    assert.equal(resolveUserActiveProject(projects, null).id, 'lot_3');
+    assert.equal(resolveUserActiveProject(projects, 'unauthorized_lot_99').id, 'lot_3');
     assert.equal(resolveUserActiveProject([], 'lot_3'), null);
   });
 
-  it('3. FirestoreProjectAdapter filters projects strictly by ownership / membership', async () => {
-    const userA = { email: 'acepeda83@gmail.com', uid: 'uid_a' };
-    const userB = { email: 'stranger@example.com', uid: 'uid_b' };
-
-    const testProjects = [
-      {
-        id: 'lot_3',
-        name: 'Lot 3',
-        ownerEmail: 'acepeda83@gmail.com',
-        ownerUid: 'uid_a',
-        members: ['acepeda83@gmail.com', 'team@adepec.com']
-      },
-      {
-        id: 'lot_private_b',
-        name: 'Private Lot B',
-        ownerEmail: 'stranger@example.com',
-        ownerUid: 'uid_b',
-        members: ['stranger@example.com']
-      }
-    ];
-
-    // Simulate getProjects logic for User A
-    const allowedForUserA = testProjects.filter(p => {
-      const isOwner = p.ownerEmail === userA.email || p.ownerUid === userA.uid;
-      const isMember = p.members.includes(userA.email);
-      return isOwner || isMember;
+  it('3. FirestoreProjectAdapter.getProjects queries and deduplicates only owned or member projects', async () => {
+    fake.db.docs.set('lot_3', {
+      id: 'lot_3',
+      name: 'Lot 3',
+      ownerEmail: 'acepeda83@gmail.com',
+      ownerUid: 'uid_a',
+      memberUids: ['uid_a', 'uid_shared']
+    });
+    fake.db.docs.set('lot_shared', {
+      id: 'lot_shared',
+      name: 'Shared Lot',
+      ownerEmail: 'partner@adepec.com',
+      ownerUid: 'uid_partner',
+      memberUids: ['uid_partner', 'uid_a']
+    });
+    fake.db.docs.set('lot_private_b', {
+      id: 'lot_private_b',
+      name: 'Private Lot B',
+      ownerEmail: 'stranger@example.com',
+      ownerUid: 'uid_b',
+      memberUids: ['uid_b']
     });
 
-    assert.equal(allowedForUserA.length, 1);
-    assert.equal(allowedForUserA[0].id, 'lot_3');
+    const userAProjects = await adapter.getProjects({ email: 'acepeda83@gmail.com', uid: 'uid_a' });
+    assert.deepEqual(userAProjects.map(p => p.id).sort(), ['lot_3', 'shared_lot']);
 
-    // Simulate getProjects logic for User B
-    const allowedForUserB = testProjects.filter(p => {
-      const isOwner = p.ownerEmail === userB.email || p.ownerUid === userB.uid;
-      const isMember = p.members.includes(userB.email);
-      return isOwner || isMember;
-    });
-
-    assert.equal(allowedForUserB.length, 1);
-    assert.equal(allowedForUserB[0].id, 'lot_private_b');
+    const userBProjects = await adapter.getProjects({ email: 'stranger@example.com', uid: 'uid_b' });
+    assert.deepEqual(userBProjects.map(p => p.id), ['private_lot_b']);
   });
 
-  it('4. Zero-Knowledge Project Discovery: Users and Admins only discover owned or invited projects', async () => {
-    const adminUser = { email: 'adepecgroup@gmail.com', uid: 'uid_admin_000' };
-    const testProjects = [
-      { id: 'lot_1', name: 'Lot 1', ownerUid: 'uid_builder_1', memberUids: ['uid_builder_1'] },
-      { id: 'lot_2', name: 'Lot 2', ownerUid: 'uid_admin_000', memberUids: ['uid_admin_000'] }
-    ];
-
-    // Admin only discovers projects where admin UID is owner or in memberUids
-    const accessible = testProjects.filter(p => {
-      return p.ownerUid === adminUser.uid || p.memberUids.includes(adminUser.uid);
+  it('4. FirestoreProjectAdapter.getProjects enforces zero-knowledge discovery for admins', async () => {
+    fake.db.docs.set('lot_1', {
+      id: 'lot_1',
+      name: 'Lot 1',
+      ownerUid: 'uid_builder_1',
+      memberUids: ['uid_builder_1']
+    });
+    fake.db.docs.set('lot_2', {
+      id: 'lot_2',
+      name: 'Lot 2',
+      ownerUid: 'uid_admin_000',
+      memberUids: ['uid_admin_000']
     });
 
-    assert.equal(accessible.length, 1);
-    assert.equal(accessible[0].id, 'lot_2');
+    const adminProjects = await adapter.getProjects({ email: 'adepecgroup@gmail.com', uid: 'uid_admin_000' });
+    assert.deepEqual(adminProjects.map(p => p.id), ['lot_2']);
   });
 
   it('5. Fresh Device Scenario: Zero local storage discovers cloud projects and selects top project', () => {
@@ -161,10 +186,7 @@ describe('Cloud-Native Project Discovery & Sync (projectService.js)', () => {
       { id: 'lot_1', name: 'Lot 1', updatedAt: '2026-08-20T10:00:00Z' }
     ];
 
-    // Local device has null/undefined in localStorage
-    const localSelection = null;
-    const activeProject = resolveUserActiveProject(cloudProjects, localSelection);
-
+    const activeProject = resolveUserActiveProject(cloudProjects, null);
     assert.ok(activeProject);
     assert.equal(activeProject.id, 'lot_3');
     assert.equal(activeProject.name, 'Lot 3');
@@ -175,69 +197,49 @@ describe('Cloud-Native Project Discovery & Sync (projectService.js)', () => {
       { id: 'lot_3', name: 'Lot 3', updatedAt: '2026-08-26T12:00:00Z' }
     ];
 
-    // Device contains stale deleted project ID or malicious foreign project ID
     const staleLocalId = 'deleted_or_unauthorized_lot_999';
     const activeProject = resolveUserActiveProject(authorizedCloudProjects, staleLocalId);
-
-    // Verifies it refuses to use the stale ID and safely chooses the authorized cloud project
     assert.equal(activeProject.id, 'lot_3');
     assert.notEqual(activeProject.id, staleLocalId);
   });
 
-  it('7. Security Rules Simulation: Evaluates isProjectAuthorized for Owner, Member, and Uninvited Admin', () => {
-    function simulateIsProjectAuthorized(projectDoc, authUser) {
-      if (!authUser || !authUser.uid) return false;
-      if (!projectDoc) return false;
-      if (projectDoc.ownerUid === authUser.uid) return true;
-      if (Array.isArray(projectDoc.memberUids) && projectDoc.memberUids.includes(authUser.uid)) return true;
-      return false;
-    }
-
-    const lot3Doc = {
-      id: 'lot_3',
-      ownerUid: 'uid_ace',
-      ownerEmail: 'acepeda83@gmail.com',
-      members: ['acepeda83@gmail.com', 'superintendent@adepec.com'],
-      memberUids: ['uid_ace', 'uid_super']
-    };
-
-    // 1. Owner -> Authorized
-    assert.equal(simulateIsProjectAuthorized(lot3Doc, { email: 'acepeda83@gmail.com', uid: 'uid_ace' }), true);
-
-    // 2. Member -> Authorized
-    assert.equal(simulateIsProjectAuthorized(lot3Doc, { email: 'superintendent@adepec.com', uid: 'uid_super' }), true);
-
-    // 3. Uninvited Admin -> STRICTLY DENIED (Zero-Knowledge Privacy)
-    assert.equal(simulateIsProjectAuthorized(lot3Doc, { email: 'adepecgroup@gmail.com', uid: 'uid_admin_000' }), false);
-
-    // 4. Stranger -> STRICTLY DENIED
-    assert.equal(simulateIsProjectAuthorized(lot3Doc, { email: 'hacker@competitor.com', uid: 'uid_hacker' }), false);
-
-    // 5. Unauthenticated User -> STRICTLY DENIED
-    assert.equal(simulateIsProjectAuthorized(lot3Doc, null), false);
-  });
-
-  it('8. Non-Destructive Guarantee: Project profile document creation does not mutate subcollections', () => {
-    // Simulate Firestore structure
-    const db = {
-      projects: new Map(),
-      finishes: new Map([
-        ['spec_lot3_paint', { category: 'Paint', code: 'SW pure white 777', scope: 'whole_house' }]
-      ])
-    };
-
-    // Upsert root project document
-    db.projects.set('lot_3', {
+  it('7. FirestoreProjectAdapter.saveProject persists with merge:true and updates localStorage without overwriting unrelated fields', async () => {
+    fake.db.docs.set('lot_3', {
       id: 'lot_3',
       name: 'Lot 3',
-      ownerEmail: 'acepeda83@gmail.com',
-      updatedAt: new Date().toISOString()
+      legacyNote: 'preserve-me'
     });
 
-    // Verify subcollection finish document is 100% intact and unchanged
-    const finishDoc = db.finishes.get('spec_lot3_paint');
-    assert.ok(finishDoc);
-    assert.equal(finishDoc.code, 'SW pure white 777');
+    const saved = await adapter.saveProject(
+      { id: 'lot_3', name: 'Lot 3', folderId: 'folder_3', folderName: 'Lot 3' },
+      { email: 'Acepeda83@Gmail.com', firebaseUid: 'uid_ace' }
+    );
+
+    assert.equal(saved.id, 'lot_3');
+    assert.equal(saved.ownerEmail, 'acepeda83@gmail.com');
+    assert.equal(saved.ownerUid, 'uid_ace');
+    assert.deepEqual(saved.memberUids, ['uid_ace']);
+    assert.equal(fake.db.setCalls.length, 1);
+    assert.deepEqual(fake.db.setCalls[0].options, { merge: true });
+    assert.equal(fake.db.docs.get('lot_3').legacyNote, 'preserve-me');
+
+    const stored = JSON.parse(globalThis.localStorage.getItem(APP_STORAGE_KEYS.projects));
+    assert.equal(stored.length, 1);
+    assert.equal(stored[0].id, 'lot_3');
+  });
+
+  it('8. FirestoreProjectAdapter.deleteProject removes only the targeted project from Firestore and localStorage', async () => {
+    await adapter.saveProject({ id: 'lot_1', name: 'Lot 1' }, { email: 'a@example.com', uid: 'uid_a' });
+    await adapter.saveProject({ id: 'lot_2', name: 'Lot 2' }, { email: 'a@example.com', uid: 'uid_a' });
+
+    await adapter.deleteProject('lot_1', { email: 'a@example.com', uid: 'uid_a' });
+
+    assert.deepEqual(fake.db.deleteCalls, ['lot_1']);
+    assert.equal(fake.db.docs.has('lot_1'), false);
+    assert.equal(fake.db.docs.has('lot_2'), true);
+
+    const stored = JSON.parse(globalThis.localStorage.getItem(APP_STORAGE_KEYS.projects));
+    assert.deepEqual(stored.map(p => p.id), ['lot_2']);
   });
 
   it('9. Multi-Device Selection Independence: Device A and Device B maintain separate valid project focus', () => {
@@ -246,17 +248,10 @@ describe('Cloud-Native Project Discovery & Sync (projectService.js)', () => {
       { id: 'lot_3', name: 'Lot 3', updatedAt: '2026-08-26T00:00:00Z' }
     ];
 
-    // Device A (Office PC) has chosen Lot 1
     const deviceAActive = resolveUserActiveProject(cloudProjects, 'lot_1');
-    assert.equal(deviceAActive.id, 'lot_1');
-
-    // Device B (Field Phone) has chosen Lot 3
     const deviceBActive = resolveUserActiveProject(cloudProjects, 'lot_3');
-    assert.equal(deviceBActive.id, 'lot_3');
 
-    // Both are valid authorized projects
-    assert.ok(deviceAActive);
-    assert.ok(deviceBActive);
-    assert.notEqual(deviceAActive.id, deviceBActive.id);
+    assert.equal(deviceAActive.id, 'lot_1');
+    assert.equal(deviceBActive.id, 'lot_3');
   });
 });

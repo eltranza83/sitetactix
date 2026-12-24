@@ -412,23 +412,33 @@ export function useInvoiceSync({
     if (!googleToken || !selectedFolder) {
       const allOfflineLogs = [];
       const successfulOfflineIds = [];
-      for (let i = 0; i < validPhaseDrafts.length; i++) {
-        const item = validPhaseDrafts[i];
-        setUploadStatusText(`Downloading PDF (${i + 1}/${validPhaseDrafts.length})...`);
-        const result = await syncInvoiceDocument({ item, googleToken, selectedFolder, projects });
-        allOfflineLogs.push(...result.logs);
-        successfulOfflineIds.push(item.id);
+      try {
+        for (let i = 0; i < validPhaseDrafts.length; i++) {
+          const item = validPhaseDrafts[i];
+          setUploadStatusText(`Downloading PDF (${i + 1}/${validPhaseDrafts.length})...`);
+          const result = await syncInvoiceDocument({ item, googleToken, selectedFolder, projects });
+          allOfflineLogs.push(...result.logs);
+          successfulOfflineIds.push(item.id);
+        }
+        const note = invalidPhaseDrafts.length > 0 ? ` ${invalidDesc}` : '';
+        setSuccess(`Downloaded ${validPhaseDrafts.length} document(s) to device!${note}`);
+      } catch (err) {
+        console.error(err);
+        setError(`Could not finish downloading offline PDFs: ${err?.message || 'Unexpected error'}`);
+      } finally {
+        if (allOfflineLogs.length > 0) {
+          addToHistory(allOfflineLogs);
+        }
+        if (successfulOfflineIds.length > 0) {
+          if (typeof removeStagedItems === 'function') {
+            removeStagedItems(successfulOfflineIds);
+          } else {
+            successfulOfflineIds.forEach(id => removeStagedItem(id));
+          }
+        }
+        setUploading(null);
+        setUploadStatusText('');
       }
-      addToHistory(allOfflineLogs);
-      if (typeof removeStagedItems === 'function' && successfulOfflineIds.length > 0) {
-        removeStagedItems(successfulOfflineIds);
-      } else {
-        successfulOfflineIds.forEach(id => removeStagedItem(id));
-      }
-      const note = invalidPhaseDrafts.length > 0 ? ` ${invalidDesc}` : '';
-      setSuccess(`Downloaded ${validPhaseDrafts.length} document(s) to device!${note}`);
-      setUploading(null);
-      setUploadStatusText('');
       return;
     }
 
