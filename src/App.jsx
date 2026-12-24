@@ -1,4 +1,4 @@
-import React, { Suspense, lazy, useState, useEffect } from 'react';
+import React, { Suspense, lazy, useState, useEffect, useMemo } from 'react';
 import { Camera, Settings as SettingsIcon, Sparkles, Folder, LogIn, FileText, TrendingUp, MapPin, Check, ChevronDown, CloudLightning, Sun, Moon } from 'lucide-react';
 import StagingCard from './components/StagingCard';
 import ScanTargetCard from './components/ScanTargetCard';
@@ -190,6 +190,17 @@ export default function App() {
       document.removeEventListener('click', handleOutsideClick);
     };
   }, [showProjectDropdown]);
+
+  // Memoize cached localStorage lookups so periodic auth clock ticks don't re-parse JSON every minute
+  const cachedKnownSubs = useMemo(
+    () => loadCachedKnownSubs(localStorage, activeProject?.spreadsheetId),
+    [activeProject?.spreadsheetId, activeTab, editingItemId]
+  );
+
+  const cachedProjectIssues = useMemo(
+    () => loadCachedProjectIssues(localStorage, activeProject?.id),
+    [activeProject?.id, activeTab, editingItemId]
+  );
 
   if (isAuthChecking) {
     return <LazyScreenFallback />;
@@ -499,8 +510,8 @@ export default function App() {
             history={history}
             stagedItems={stagedItems}
             projects={projects}
-            knownSubs={loadCachedKnownSubs(localStorage, activeProject?.spreadsheetId)}
-            projectIssues={loadCachedProjectIssues(localStorage, activeProject?.id)}
+            knownSubs={cachedKnownSubs}
+            projectIssues={cachedProjectIssues}
           />
           ) : null;
         })() || (activeTab === 'invoices' ? (
@@ -558,7 +569,7 @@ export default function App() {
                   onVoiceExpenseSaved={(summary) => setSuccess(summary)}
                   onOpenDrafts={() => setInvoicesSubTab('staged')}
                   activeProjectName={activeProject?.name || ''}
-                  knownSubs={loadCachedKnownSubs(localStorage, activeProject?.spreadsheetId)}
+                  knownSubs={cachedKnownSubs}
                   onError={setError}
                 />
 

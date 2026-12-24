@@ -7,7 +7,7 @@
   "scripts": {
     "dev": "vite",
     "build": "vite build",
-    "lint": "oxlint src public",
+    "lint": "oxlint src public api",
     "test": "node --test",
     "test:rules": "node scripts/run-rules-tests.js",
     "preview": "vite preview"

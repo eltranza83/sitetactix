@@ -78,18 +78,40 @@ export default function IssueCard({
     createdAt
   } = issue;
 
+  const cardRef = useRef(null);
+  const [isVisible, setIsVisible] = useState(false);
+
+  useEffect(() => {
+    if (isVisible) return;
+    const node = cardRef.current;
+    if (!node || typeof IntersectionObserver === 'undefined') {
+      setIsVisible(true);
+      return;
+    }
+    const observer = new IntersectionObserver((entries) => {
+      if (entries.some(entry => entry.isIntersecting)) {
+        setIsVisible(true);
+        observer.disconnect();
+      }
+    }, { rootMargin: '200px' });
+    observer.observe(node);
+    return () => observer.disconnect();
+  }, [isVisible]);
+
   const defectImage = useAuthenticatedDriveImage({
     googleToken,
     fileId: issue?.photoFileId,
     url: photoUrl,
-    base64: photoBase64
+    base64: photoBase64,
+    enabled: isVisible
   });
 
   const proofImage = useAuthenticatedDriveImage({
     googleToken,
     fileId: issue?.proofPhotoFileId,
     url: proofPhotoUrl,
-    base64: proofPhotoBase64
+    base64: proofPhotoBase64,
+    enabled: isVisible
   });
 
   const hasDefectPhoto = Boolean(photoUrl || photoBase64 || issue?.photoFileId);
@@ -228,10 +250,7 @@ export default function IssueCard({
 
   const clearProofPhoto = () => {
     setProofFile(null);
-    setProofPreview(prev => {
-      if (prev && prev.startsWith('blob:')) URL.revokeObjectURL(prev);
-      return null;
-    });
+    setProofPreview(null);
   };
 
   const handleProofPhotoSelect = async (e) => {
@@ -242,10 +261,7 @@ export default function IssueCard({
     const prepared = await compressImage(file, 1200, 1200, 0.8);
     setProofFile(prepared);
     const url = URL.createObjectURL(prepared);
-    setProofPreview(prev => {
-      if (prev && prev.startsWith('blob:')) URL.revokeObjectURL(prev);
-      return url;
-    });
+    setProofPreview(url);
   };
 
   const handleSubmitProof = async () => {
@@ -481,7 +497,7 @@ export default function IssueCard({
   );
 
   return (
-    <div style={{
+    <div ref={cardRef} style={{
       backgroundColor: 'var(--color-zinc-900)',
       border: '1px solid var(--color-zinc-800)',
       borderRadius: '12px',

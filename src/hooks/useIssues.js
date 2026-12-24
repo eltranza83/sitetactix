@@ -55,17 +55,19 @@ export function useIssues({ googleToken, activeProject, onSessionExpired = null 
     }
   };
 
+  const issuesRef = useRef(issues);
+  issuesRef.current = issues;
+
   // Changes the on-screen list (and its offline copy) from the latest list, never a stale one
   const updateLocalIssues = (change) => {
-    setIssues(prev => {
-      const next = change(prev);
-      try {
-        localStorage.setItem(cacheKey, JSON.stringify(next));
-      } catch (err) {
-        console.warn('Could not cache punch list locally:', err);
-      }
-      return next;
-    });
+    const next = change(issuesRef.current);
+    issuesRef.current = next;
+    setIssues(next);
+    try {
+      localStorage.setItem(cacheKey, JSON.stringify(next));
+    } catch (err) {
+      console.warn('Could not cache punch list locally:', err);
+    }
   };
 
   // Save local queue

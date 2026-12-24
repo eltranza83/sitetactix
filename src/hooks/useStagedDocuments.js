@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { APP_STORAGE_KEYS, loadStoredAppState, persistStagedItems } from '../services/appStorage';
 import { DRAFT_PHOTO_FIELDS, pendingDraftPhotos, restoreDraftPhotos } from '../services/draftPhotoStore';
 import {
@@ -54,13 +54,18 @@ export function useStagedDocuments({ activeProject, googleToken = null, setError
     setPrevStagedCount(stagedItems?.length || 0);
   }, [stagedItems.length, prevStagedCount]);
 
+  const stagedItemsRef = useRef(stagedItems);
+  stagedItemsRef.current = stagedItems;
+
   // Drafts changed in another tab: show them here too, with their photos loaded back from the large storage
   useEffect(() => {
     const handleStagedUpdate = async (event) => {
       if (event?.key && event.key !== APP_STORAGE_KEYS.stagedItems) return;
       const freshState = loadStoredAppState();
       const freshDrafts = Array.isArray(freshState.stagedItems) ? freshState.stagedItems : [];
-      setStagedItems(await restoreDraftPhotos(freshDrafts));
+      const restored = await restoreDraftPhotos(freshDrafts);
+      stagedItemsRef.current = restored;
+      setStagedItems(restored);
     };
 
     if (typeof window !== 'undefined') {
@@ -70,16 +75,15 @@ export function useStagedDocuments({ activeProject, googleToken = null, setError
   }, []);
 
   const saveStagedItems = (updater) => {
-    setStagedItems(prev => {
-      const next = typeof updater === 'function' ? updater(prev) : updater;
-      try {
-        persistStagedItems(next);
-      } catch (err) {
-        console.error('LocalStorage quota error:', err);
-        setError('Storage full! Draft saved in memory, but please sync items to free up browser space.');
-      }
-      return next;
-    });
+    const next = typeof updater === 'function' ? updater(stagedItemsRef.current) : updater;
+    stagedItemsRef.current = next;
+    setStagedItems(next);
+    try {
+      persistStagedItems(next);
+    } catch (err) {
+      console.error('LocalStorage quota error:', err);
+      setError('Storage full! Draft saved in memory, but please sync items to free up browser space.');
+    }
   };
 
   // On opening the app: put each draft's photo back from the large storage, and move photos of older
