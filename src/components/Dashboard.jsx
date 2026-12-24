@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import { RefreshCw, AlertCircle, FileSpreadsheet, X } from 'lucide-react';
 import { STATUS_MESSAGES, getDriveErrorMessage, isAuthError } from '../services/appErrors';
 import {
@@ -56,11 +56,17 @@ export default function Dashboard({
   const [resolvedSpreadsheetId, setResolvedSpreadsheetId] = useState(
     () => activeProject?.spreadsheetId || getCachedDashboardSpreadsheetId(localStorage, activeProject?.id) || null
   );
+  const requestIdRef = useRef(0);
 
   const loadDashboardData = async (forceInteractive = false) => {
-    const cached = loadCachedDashboard(localStorage, activeProject?.id);
+    const requestId = ++requestIdRef.current;
+    const targetProject = activeProject;
+    const targetProjectId = targetProject?.id;
+    const targetFolderId = selectedFolder?.id;
+    const cached = loadCachedDashboard(localStorage, targetProjectId);
 
     if (!googleToken) {
+      if (requestId !== requestIdRef.current) return;
       if (cached) {
         setData(cached);
         setIsCached(true);
@@ -78,15 +84,16 @@ export default function Dashboard({
     setError(null);
 
     try {
-      const cachedSpreadsheetId = activeProject?.spreadsheetId || getCachedDashboardSpreadsheetId(localStorage, activeProject?.id);
+      const cachedSpreadsheetId = targetProject?.spreadsheetId || getCachedDashboardSpreadsheetId(localStorage, targetProjectId);
       const { spreadsheetId, data: parsedData } = await loadProjectDashboardFromFolder({
         accessToken: googleToken,
-        projectFolderId: selectedFolder.id,
+        projectFolderId: targetFolderId,
         cachedSpreadsheetId
       });
+      if (requestId !== requestIdRef.current) return;
       setResolvedSpreadsheetId(spreadsheetId);
       if (spreadsheetId !== cachedSpreadsheetId) {
-        persistDashboardSpreadsheetId(localStorage, activeProject.id, spreadsheetId);
+        persistDashboardSpreadsheetId(localStorage, targetProjectId, spreadsheetId);
       }
       setData(parsedData);
       setIsCached(false);
@@ -97,27 +104,30 @@ export default function Dashboard({
       const healthAudit = auditSpreadsheetHealth(parsedData);
       setSheetWarnings(healthAudit.warnings);
 
-      persistDashboardCache(localStorage, activeProject.id, parsedData);
+      persistDashboardCache(localStorage, targetProjectId, parsedData);
       if (parsedData?.layout === SHEET_LAYOUT_V2 && Array.isArray(parsedData.transactions)) {
-        onTransactionsLoaded?.(activeProject, parsedData.transactions);
+        onTransactionsLoaded?.(targetProject, parsedData.transactions);
       }
 
       // Quietly fetch Quote PDFs & Punch List items in parallel without blocking Dashboard render
-      if (selectedFolder?.id) {
-        listProjectQuoteFiles(googleToken, selectedFolder.id)
-          .then(files => setQuoteFiles(files))
+      if (targetFolderId) {
+        listProjectQuoteFiles(googleToken, targetFolderId)
+          .then(files => {
+            if (requestId === requestIdRef.current) setQuoteFiles(files);
+          })
           .catch(() => {});
 
-        loadIssuesVault(googleToken, selectedFolder.id)
+        loadIssuesVault(googleToken, targetFolderId)
           .then(({ issues }) => {
-            if (Array.isArray(issues)) {
+            if (requestId === requestIdRef.current && Array.isArray(issues)) {
               setProjectIssues(issues);
-              persistCachedProjectIssues(localStorage, activeProject.id, issues);
+              persistCachedProjectIssues(localStorage, targetProjectId, issues);
             }
           })
           .catch(() => {});
       }
     } catch (err) {
+      if (requestId !== requestIdRef.current) return;
       console.error(err);
       if (isAuthError(err)) {
         if (cached) {
@@ -139,7 +149,7 @@ export default function Dashboard({
 
       let customError;
       if (isMissingSpreadsheet) {
-        customError = `No financial spreadsheet found in Google Drive folder for "${activeProject?.name || 'this project'}".`;
+        customError = `No financial spreadsheet found in Google Drive folder for "${targetProject?.name || 'this project'}".`;
       } else if (isFailedFetch) {
         customError = 'Unable to connect to live Google Sheet (session may have expired or signal is offline).';
       } else {
@@ -159,11 +169,14 @@ export default function Dashboard({
         setError(customError);
       }
     } finally {
-      setLoading(false);
+      if (requestId === requestIdRef.current) {
+        setLoading(false);
+      }
     }
   };
 
   useEffect(() => {
+    requestIdRef.current += 1;
     const cached = loadCachedDashboard(localStorage, activeProject?.id);
     setResolvedSpreadsheetId(activeProject?.spreadsheetId || getCachedDashboardSpreadsheetId(localStorage, activeProject?.id) || null);
     if (cached) {
@@ -185,8 +198,10 @@ export default function Dashboard({
     if (activeProject && selectedFolder) {
       loadDashboardData();
     } else if (activeProject && !selectedFolder) {
+      setLoading(false);
       setError(`No Google Drive folder linked to project "${activeProject.name}". Go to Settings to link a Drive folder.`);
     } else {
+      setLoading(false);
       setError('Please select an active project in Settings to load the dashboard.');
     }
   }, [activeProject?.id, selectedFolder?.id, googleToken]);

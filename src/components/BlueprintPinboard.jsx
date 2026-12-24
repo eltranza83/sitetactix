@@ -334,6 +334,17 @@ export default function BlueprintPinboard({
           tradeSectionsConfig={TRADE_SECTIONS_CONFIG}
           uploadingAlbumPhoto={pinboard.uploadingAlbumPhoto}
         />
+      ) : !googleToken || !selectedFolder?.id ? (
+        <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '12px', padding: '36px 20px', border: '1px dashed var(--color-zinc-800)', borderRadius: '12px', backgroundColor: 'var(--color-zinc-900)', textAlign: 'center' }}>
+          <h3 style={{ fontSize: '1rem', fontWeight: 700, margin: 0 }}>
+            {!googleToken ? 'Google Drive Disconnected' : 'No Project Folder Linked'}
+          </h3>
+          <p style={{ fontSize: '0.82rem', color: 'var(--color-zinc-400)', maxWidth: '300px', margin: 0, lineHeight: 1.45 }}>
+            {!googleToken
+              ? 'Reconnect your Google account in Settings to load the floor plan and pins. You can still use the Punch List tab offline.'
+              : 'Link a Google Drive folder to this project in Settings to load the floor plan and pins.'}
+          </p>
+        </div>
       ) : !pinboard.imageSrc ? (
         <BlueprintSetupPrompt
           blueprintInputRef={pinboard.blueprintInputRef}

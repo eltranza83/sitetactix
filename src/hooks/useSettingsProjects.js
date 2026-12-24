@@ -302,8 +302,12 @@ export function useSettingsProjects({
       persistProjects(updatedProjects);
 
       const updatedProj = updatedProjects.find(p => p.id === editingProject.id);
-      if (googleUser?.email) {
-        saveUserProject(updatedProj, googleUser);
+      if (googleUser?.email && updatedProj) {
+        try {
+          await saveUserProject(updatedProj, googleUser);
+        } catch (err) {
+          console.warn('[useSettingsProjects] Could not save project update to account:', err);
+        }
       }
 
       if (activeProject && activeProject.id === editingProject.id) {
@@ -383,7 +387,11 @@ export function useSettingsProjects({
     persistProjects(updatedProjects);
 
     if (googleUser?.email) {
-      saveUserProject(newProj, googleUser);
+      try {
+        await saveUserProject(newProj, googleUser);
+      } catch (err) {
+        console.warn('[useSettingsProjects] Could not save new project to account:', err);
+      }
     }
 
     setActiveProject(newProj);
@@ -417,15 +425,20 @@ export function useSettingsProjects({
     setError(null);
   };
 
-  const confirmDeleteProject = () => {
+  const confirmDeleteProject = async () => {
     if (!projectToDelete) return;
     const projectId = projectToDelete.id;
+    const deletedName = projectToDelete.name;
     const updatedProjects = projects.filter(p => p.id !== projectId);
     setProjects(updatedProjects);
     persistProjects(updatedProjects);
 
     if (googleUser?.email) {
-      deleteUserProject(projectId, googleUser);
+      try {
+        await deleteUserProject(projectId, googleUser);
+      } catch (err) {
+        console.warn('[useSettingsProjects] Could not delete project from account:', err);
+      }
     }
 
     if (activeProject && activeProject.id === projectId) {
@@ -436,7 +449,7 @@ export function useSettingsProjects({
       localStorage.removeItem(APP_STORAGE_KEYS.folderName);
     }
 
-    setSuccess(`Project "${projectToDelete.name}" deleted.`);
+    setSuccess(`Project "${deletedName}" deleted.`);
     setProjectToDelete(null);
   };
 

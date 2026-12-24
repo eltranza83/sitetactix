@@ -51,9 +51,6 @@ export function useProjects({ googleToken, googleUser, setSuccess } = {}) {
   const updateProjects = (newProjects) => {
     setProjects(newProjects);
     persistProjects(newProjects);
-    if (googleUser?.email) {
-      newProjects.forEach((p) => saveUserProject(p, googleUser));
-    }
   };
 
   // Saves the project's Sheet link everywhere the project lives (this device and Firestore)

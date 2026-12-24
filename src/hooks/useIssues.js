@@ -86,7 +86,7 @@ export function useIssues({ googleToken, activeProject, onSessionExpired = null 
 
   // Load issues (either from Drive or local cache if offline)
   const loadIssues = async (forceSync = false) => {
-    if (!activeProject?.folderId) {
+    if (!googleToken || !activeProject?.folderId) {
       // Offline fallback: load from localStorage cache
       const cached = localStorage.getItem(cacheKey);
       if (cached) {
@@ -95,6 +95,8 @@ export function useIssues({ googleToken, activeProject, onSessionExpired = null 
         } catch {
           setIssues([]);
         }
+      } else {
+        setIssues([]);
       }
       const cachedContacts = localStorage.getItem(contactsCacheKey);
       if (cachedContacts) {
@@ -103,7 +105,10 @@ export function useIssues({ googleToken, activeProject, onSessionExpired = null 
         } catch {
           setContacts({});
         }
+      } else {
+        setContacts({});
       }
+      setLoading(false);
       return;
     }
 
@@ -146,7 +151,9 @@ export function useIssues({ googleToken, activeProject, onSessionExpired = null 
       const cachedContacts = getStoredJson(contactsCacheKey, null);
       if (cachedContacts) setContacts(cachedContacts);
     } finally {
-      setLoading(false);
+      if (currentProjectIdRef.current === loadingFor) {
+        setLoading(false);
+      }
     }
   };
 
@@ -159,6 +166,10 @@ export function useIssues({ googleToken, activeProject, onSessionExpired = null 
   const processAndSyncQueue = async (remoteList, fileId, updatedContacts = contacts) => {
     if (!googleToken || !activeProject?.folderId) return;
 
+    const targetProjectId = projectId;
+    const targetCacheKey = cacheKey;
+    const targetFolderId = activeProject.folderId;
+
     setSyncing(true);
     setError(null);
     try {
@@ -167,7 +178,7 @@ export function useIssues({ googleToken, activeProject, onSessionExpired = null 
       const currentFileId = fileId;
 
       // 1. Upload any pending offline defect or fix photos to Drive before merging
-      await uploadQueuedIssuePhotos(googleToken, activeProject.folderId, queue, {
+      await uploadQueuedIssuePhotos(googleToken, targetFolderId, queue, {
         onProgress: (updatedQueue) => saveOfflineQueue(updatedQueue)
       });
 
@@ -177,22 +188,24 @@ export function useIssues({ googleToken, activeProject, onSessionExpired = null 
       // 3. Save merged config back to Google Drive
       await saveIssuesVault(
         googleToken,
-        activeProject.folderId,
+        targetFolderId,
         currentFileId,
         { issues: mergedList, contacts: updatedContacts }
       );
 
       // 5. Success! Remove synced operations from local queue, update states and cache
       saveOfflineQueue(filterRemainingOfflineQueue(getOfflineQueue(), queue));
-      setIssues(mergedList);
       try {
-        localStorage.setItem(cacheKey, JSON.stringify(mergedList));
+        localStorage.setItem(targetCacheKey, JSON.stringify(mergedList));
       } catch (err) {
         console.warn('Could not cache merged punch list locally:', err);
       }
+      if (currentProjectIdRef.current !== targetProjectId) return;
+      setIssues(mergedList);
       setSuccess('Issues synchronized successfully!');
       setTimeout(() => setSuccess(null), 3000);
     } catch (err) {
+      if (currentProjectIdRef.current !== targetProjectId) return;
       console.error(err);
       if (isAuthError(err)) {
         onSessionExpired?.({ interactive: false });
@@ -201,7 +214,9 @@ export function useIssues({ googleToken, activeProject, onSessionExpired = null 
         setError(getDriveErrorMessage(err, 'sync offline issues to Google Drive'));
       }
     } finally {
-      setSyncing(false);
+      if (currentProjectIdRef.current === targetProjectId) {
+        setSyncing(false);
+      }
     }
   };
 

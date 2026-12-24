@@ -169,6 +169,17 @@ export function useBlueprintPinboard({
   useEffect(() => {
     if (googleToken && selectedFolder?.id) {
       loadBlueprintData();
+    } else {
+      loadCountRef.current += 1;
+      clearBlueprintImage();
+      setVaultReady(false);
+      setPins([]);
+      setBlueprintDataFileId(null);
+      setBlueprintFileId(null);
+      setBlueprintFileName(null);
+      setSelectedPin(null);
+      setIsAddMode(false);
+      setLoading(false);
     }
   }, [googleToken, selectedFolder?.id, activeProject?.id]);
 

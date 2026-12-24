@@ -66,9 +66,20 @@ export function resolveUserActiveProject(authorizedProjects, preferredActiveId =
   return sorted[0] || null;
 }
 
+const DEFAULT_FIRESTORE_OPS = {
+  collection,
+  doc,
+  getDocs,
+  setDoc,
+  deleteDoc,
+  query,
+  where
+};
+
 export class FirestoreProjectAdapter {
-  constructor(db = null) {
+  constructor(db = null, ops = null) {
     this.db = db;
+    this.ops = ops ? { ...DEFAULT_FIRESTORE_OPS, ...ops } : DEFAULT_FIRESTORE_OPS;
   }
 
   _getDb() {
@@ -94,14 +105,14 @@ export class FirestoreProjectAdapter {
     }
 
     try {
-      const projectsCol = collection(database, 'projects');
+      const projectsCol = this.ops.collection(database, 'projects');
       const itemsMap = new Map();
 
       // Every user (including admins) discovers only projects where they are an owner or explicit member
       if (userUid) {
         try {
-          const memberQuery = query(projectsCol, where('memberUids', 'array-contains', userUid));
-          const snap = await getDocs(memberQuery);
+          const memberQuery = this.ops.query(projectsCol, this.ops.where('memberUids', 'array-contains', userUid));
+          const snap = await this.ops.getDocs(memberQuery);
           snap.forEach((docSnap) => {
             const norm = normalizeProjectRecord(docSnap.data(), docSnap.id);
             itemsMap.set(norm.id, norm);
@@ -111,8 +122,8 @@ export class FirestoreProjectAdapter {
         }
 
         try {
-          const ownerQuery = query(projectsCol, where('ownerUid', '==', userUid));
-          const snap = await getDocs(ownerQuery);
+          const ownerQuery = this.ops.query(projectsCol, this.ops.where('ownerUid', '==', userUid));
+          const snap = await this.ops.getDocs(ownerQuery);
           snap.forEach((docSnap) => {
             const norm = normalizeProjectRecord(docSnap.data(), docSnap.id);
             itemsMap.set(norm.id, norm);
@@ -168,8 +179,8 @@ export class FirestoreProjectAdapter {
     if (!database) return norm;
 
     try {
-      const docRef = doc(database, 'projects', norm.id);
-      await setDoc(docRef, norm, { merge: true });
+      const docRef = this.ops.doc(database, 'projects', norm.id);
+      await this.ops.setDoc(docRef, norm, { merge: true });
       return norm;
     } catch (err) {
       console.warn('[FirestoreProjectAdapter] Firestore project save failed:', err?.message);
@@ -187,8 +198,8 @@ export class FirestoreProjectAdapter {
     if (!database) return;
 
     try {
-      const docRef = doc(database, 'projects', cleanId);
-      await deleteDoc(docRef);
+      const docRef = this.ops.doc(database, 'projects', cleanId);
+      await this.ops.deleteDoc(docRef);
     } catch (err) {
       console.warn('[FirestoreProjectAdapter] Firestore project delete failed:', err?.message);
     }
