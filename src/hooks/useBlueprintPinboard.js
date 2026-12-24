@@ -91,6 +91,7 @@ export function useBlueprintPinboard({
   const albumFileInputRef = useRef(null);
   const imageSrcRef = useRef(null);
   const loadCountRef = useRef(0);
+  const phasePhotosLoadIdRef = useRef(0);
   const preserveAlbumsViewRef = useRef(Boolean(initialAlbumPhase || initialViewMode));
   const activeAlbumPhaseRef = useRef(activeAlbumPhase);
   activeAlbumPhaseRef.current = activeAlbumPhase;
@@ -149,6 +150,7 @@ export function useBlueprintPinboard({
   };
 
   const loadPhasePhotos = async (category, phase) => {
+    const loadId = ++phasePhotosLoadIdRef.current;
     setLoadingAlbumPhotos(true);
     try {
       const list = await listBlueprintPhasePhotos({
@@ -157,12 +159,16 @@ export function useBlueprintPinboard({
         category,
         phase
       });
+      if (loadId !== phasePhotosLoadIdRef.current) return;
       setAlbumPhotos(list || []);
     } catch (err) {
+      if (loadId !== phasePhotosLoadIdRef.current) return;
       console.error(err);
       setError(getDriveErrorMessage(err, 'load photos from Google Drive'));
     } finally {
-      setLoadingAlbumPhotos(false);
+      if (loadId === phasePhotosLoadIdRef.current) {
+        setLoadingAlbumPhotos(false);
+      }
     }
   };
 

@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { loadStoredAppState, persistHistory } from '../services/appStorage';
 import { STATUS_MESSAGES, getDriveErrorMessage, isAuthError } from '../services/appErrors';
 import { fetchDriveFileBlob, findSpreadsheetInFolder } from '../services/googleDrive';
@@ -232,13 +232,15 @@ export function useInvoiceSync({
     };
   }, [activeProject?.id, activeProject?.spreadsheetId, activeProject?.folderId, selectedFolder?.id, googleToken]);
 
+  const deviceHistoryRef = useRef(deviceHistory);
+  deviceHistoryRef.current = deviceHistory;
+
   // Adds entries on top of the latest History (a sync can take a while; never use a stale list)
   const addToHistory = (logs) => {
-    setDeviceHistory(prev => {
-      const next = [...logs, ...(prev || [])];
-      persistHistory(next);
-      return next;
-    });
+    const next = [...logs, ...(deviceHistoryRef.current || [])];
+    deviceHistoryRef.current = next;
+    setDeviceHistory(next);
+    persistHistory(next);
   };
 
   // Saves on the draft which receipt files are already in Drive, right after each one uploads
