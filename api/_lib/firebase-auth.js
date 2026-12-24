@@ -176,6 +176,46 @@ export async function requireScannerAccess(request, fetchImpl = fetch, options =
   return user;
 }
 
+export async function requireAdminAccess(request, fetchImpl = fetch, options = {}) {
+  const clientIp = getClientIp(request);
+  const idToken = getBearerToken(request);
+
+  if (!idToken) {
+    logSecurityEvent('UNAUTHENTICATED_ACCESS_ATTEMPT', {
+      clientIp,
+      path: new URL(request.url || 'http://localhost').pathname
+    });
+    throw new HttpError(401, 'Sign in is required.');
+  }
+
+  const user = await verifyFirebaseIdentity(idToken, fetchImpl);
+  const adminPath = `admins/${encodeURIComponent(user.email)}`;
+  const isAdmin = await firestoreDocumentExists(adminPath, idToken, fetchImpl);
+
+  if (!isAdmin) {
+    logSecurityEvent('UNAUTHORIZED_ADMIN_ACCESS_ATTEMPT', {
+      clientIp,
+      uid: user.uid,
+      emailDomain: user.email.split('@')[1] || 'unknown',
+      path: new URL(request.url || 'http://localhost').pathname
+    });
+    throw new HttpError(403, 'Admin access is required for this action.');
+  }
+
+  const rateLimitCount = options.rateLimit || 20;
+  const isAllowed = checkRateLimit(user.uid, rateLimitCount, options.windowMs || 60000);
+  if (!isAllowed) {
+    logSecurityEvent('RATE_LIMIT_EXCEEDED', {
+      clientIp,
+      uid: user.uid,
+      path: new URL(request.url || 'http://localhost').pathname
+    });
+    throw new HttpError(429, 'Too many requests. Please slow down and try again in a few moments.');
+  }
+
+  return user;
+}
+
 export function jsonResponse(payload, status = 200) {
   return Response.json(payload, {
     status,
